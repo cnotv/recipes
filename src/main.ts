@@ -1,6 +1,5 @@
 import { createApp } from 'vue'
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/hanken-grotesk'
+import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
 import App from './App.vue'
 import router from './router'

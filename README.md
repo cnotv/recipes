@@ -55,7 +55,7 @@ addresses only. The Netlify preview has no server, so `/submit` shows a notice t
 
 ## Legal pages and pictures
 
-`/impressum` and `/datenschutz` print the data in `src/legal/operator.ts`. Every value there is a bracketed placeholder until the
+`/impressum` and `/datenschutz` print the data in `src/legal/operator.ts`; no page links to them. Every value there is a bracketed placeholder until the
 owner fills it in; a bracket on the live site is a gap. Recipe pictures are copied to `RECIPES_MEDIA_DIR` (default `media`
 next to the database, so inside the data volume) and served from `/media`; no page loads anything from another site, and
 there is no consent banner because only strictly necessary storage is used.
@@ -215,10 +215,11 @@ Button, IconButton) and **Screens** (captured from the running code, see below).
 `heading/2xl`, `heading/xl`, `body/lg`, `body/md`, `body/sm`, `label/md`, `label/sm`,
 `caption/xs`. There is also one effect style, `shadow/raised`.
 
-**Direction.** Bricolage Grotesque for headings and Hanken Grotesk for body text (both are
-Google fonts and must be self-hosted, never loaded from Google). The palette is an indigo ink
-brand with matcha for success, saffron for highlights such as a vote winner, and berry for
-danger.
+**Direction.** The current look comes from the Designo file "Recipe Collection: redesign": white,
+ink and one blue, Plus Jakarta Sans (self-hosted, never loaded from Google) for headings and body,
+cuisine chips instead of a dropdown, and one picture shape on every card. `src/ui/tokens.css` is
+the source for the values; the Figma tables above describe the earlier kit's structure. Success and
+danger keep their own colours.
 
 **Decisions**
 - The kawaii theme switcher is dropped. Four gradient and emoji themes multiply the token

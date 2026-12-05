@@ -40,9 +40,24 @@ describe('recipe detail view', () => {
     expect(wrapper.find('a[href="https://example.com/curry"]').exists()).toBe(true)
   })
 
+  it('sums the recipe up in one line', async () => {
+    const { wrapper } = await mountDetail('/recipe/curry')
+    expect(wrapper.find('.recipe-summary').text()).toBe('Thai, 2 Ingredients, 2 Steps')
+  })
+
   it('takes the language from the address', async () => {
     const { wrapper } = await mountDetail('/recipe/curry?lang=de')
     expect(wrapper.find('h1').text()).toBe('Gruenes Curry')
+  })
+
+  it('opens a step picture large when pressed', async () => {
+    loadRecipe.mockResolvedValueOnce({ ...recipe, languages: { en: { title: 'Green curry', ingredients: [], steps: [{ image: '/media/a.webp', content: 'Simmer it' }] } } })
+    const { wrapper } = await mountDetail('/recipe/curry')
+    expect(document.querySelector('.zoom-image')).toBeNull()
+    await wrapper.find('button[aria-label="Enlarge picture: Step 1"]').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('.zoom-image')?.getAttribute('src')).toBe('/media/a.webp')
+    wrapper.unmount()
   })
 
   it('says so when the recipe does not exist', async () => {

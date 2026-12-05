@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -69,5 +69,27 @@ describe('seed', () => {
     expect(imported).toBe(27)
     expect(total).toBe(27)
     expect(recipes.map((recipe) => recipe.slug)).toContain('cluj-style-cabbage')
+  })
+})
+
+describe('seeded covers', () => {
+  const seedAll = () => {
+    const database = openDatabase(':memory:')
+    seedRecipes(database, join(import.meta.dirname, 'seed', 'recipes'))
+    return database
+  }
+  const covers = (database: ReturnType<typeof openDatabase>) =>
+    listPublishedRecipes(database, everything).recipes.map((recipe) => [recipe.slug, recipe.coverImage])
+
+  it('gives every recipe a picture of the finished dish', () => {
+    expect(covers(seedAll()).filter(([, cover]) => !cover)).toEqual([])
+  })
+
+  it('fills the same covers into a database seeded without them', () => {
+    const database = seedAll()
+    const seeded = covers(database)
+    database.exec('UPDATE recipes SET cover_image = NULL')
+    database.exec(readFileSync(join(import.meta.dirname, 'migrations', '005_recipe_covers.sql'), 'utf8'))
+    expect(covers(database)).toEqual(seeded)
   })
 })

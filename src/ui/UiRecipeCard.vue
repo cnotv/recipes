@@ -6,7 +6,7 @@ import type { RecipeCardData } from './types'
 withDefaults(defineProps<{
   recipe: RecipeCardData
   headingLevel?: 2 | 3
-  /** Marks the card as the vote winner, with this text on a saffron badge. */
+  /** Marks the card as the vote winner, with this text on a blue badge. */
   highlight?: string
   /** Loads the picture at once and first; set it for the cards that are in view when the page opens. */
   eager?: boolean
@@ -32,10 +32,7 @@ const emit = defineEmits<{ open: [] }>()
       <component :is="`h${headingLevel}`" class="ui-recipe-card__title">
         <button class="ui-recipe-card__open" type="button" @click="emit('open')">{{ recipe.title }}</button>
       </component>
-      <div class="ui-recipe-card__meta">
-        <UiBadge v-if="recipe.cuisine" tone="brand">{{ recipe.cuisine }}</UiBadge>
-        <span class="ui-recipe-card__time"><UiIcon name="clock" :size="16" />{{ recipe.minutes }} {{ minutesLabel }}</span>
-      </div>
+      <p class="ui-recipe-card__meta">{{ [recipe.cuisine, `${recipe.minutes} ${minutesLabel}`].filter(Boolean).join(', ') }}</p>
     </div>
   </article>
 </template>
@@ -45,35 +42,33 @@ const emit = defineEmits<{ open: [] }>()
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: var(--size-border) solid var(--color-border-default);
+  gap: var(--space-3);
   border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-raised);
 }
 
 .ui-recipe-card:focus-within {
   outline: var(--size-border-strong) solid var(--color-border-focus);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
+/* One shape for every picture, so rows line up whatever the source site sent. */
 .ui-recipe-card__media {
   position: relative;
   display: grid;
   place-items: center;
-  background: var(--color-bg-brand-subtle);
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
   color: var(--color-text-brand);
 }
 
-/* Without a picture the box keeps a frame; a real picture sets its own height. */
-.ui-recipe-card__media--empty {
-  aspect-ratio: 16 / 10;
-}
-
 .ui-recipe-card__media img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 
 .ui-recipe-card__flag {
@@ -85,12 +80,12 @@ const emit = defineEmits<{ open: [] }>()
 .ui-recipe-card__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-1);
 }
 
 .ui-recipe-card__title {
   font: 700 var(--font-size-lg) / var(--font-line-snug) var(--font-family-display);
+  letter-spacing: -0.015em;
 }
 
 .ui-recipe-card__open {
@@ -99,6 +94,7 @@ const emit = defineEmits<{ open: [] }>()
   background: none;
   color: var(--color-text-primary);
   font: inherit;
+  letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
 }
@@ -114,17 +110,12 @@ const emit = defineEmits<{ open: [] }>()
   outline: none;
 }
 
-.ui-recipe-card__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.ui-recipe-card:hover .ui-recipe-card__open {
+  color: var(--color-text-brand);
 }
 
-.ui-recipe-card__time {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+.ui-recipe-card__meta {
   color: var(--color-text-secondary);
-  font: 400 var(--font-size-sm) / 1 var(--font-family-body);
+  font: 500 var(--font-size-sm) / var(--font-line-snug) var(--font-family-body);
 }
 </style>

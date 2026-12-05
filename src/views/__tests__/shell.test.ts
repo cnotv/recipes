@@ -9,7 +9,7 @@ import { useTheme } from '../../composables/useTheme'
 describe('app shell', () => {
   afterEach(() => useTheme().setMode('system'))
 
-  it('has a header with Home and the theme and language controls, and a footer', async () => {
+  it('has a header with Home and the theme and language controls, and no footer', async () => {
     const router = createTestRouter()
     await router.push('/daily-vote')
     const wrapper = mount(App, { global: { plugins: testPlugins(router) }, attachTo: document.body })
@@ -17,7 +17,7 @@ describe('app shell', () => {
     expect(wrapper.findAll('header .app-nav-link').map((link) => link.attributes('href'))).toEqual(['/', '/vote/new', '/submit'])
     const labels = wrapper.findAll('header label').map((label) => label.text())
     expect(labels).toEqual(['Language', 'Theme'])
-    expect(wrapper.find('footer').exists()).toBe(true)
+    expect(wrapper.find('footer').exists()).toBe(false)
     wrapper.unmount()
   })
 })

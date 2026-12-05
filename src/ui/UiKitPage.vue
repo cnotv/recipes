@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watchEffect } from 'vue'
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/hanken-grotesk'
+import '@fontsource-variable/plus-jakarta-sans'
 import './tokens.css'
 import UiAvatar from './UiAvatar.vue'
 import UiBadge from './UiBadge.vue'

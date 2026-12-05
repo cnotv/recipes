@@ -140,7 +140,7 @@ export const processRecipe = (recipe: RecipeFile, filename: string, now: Date): 
     difficulty: estimateDifficulty(language),
     ingredientPreview: (language.ingredients ?? []).slice(0, 3),
     images,
-    featuredImage: (language.steps ?? []).map(stepImage)[0] ?? null,
+    featuredImage: recipe.cover || (language.steps ?? []).map(stepImage)[0] || null,
     dateAdded: recipe.dateAdded ?? now.toISOString(),
     lastModified: now.toISOString(),
     searchText: generateSearchText(recipe),

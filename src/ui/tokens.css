@@ -1,35 +1,31 @@
-/* Variables mirror the Recipes UI Kit Figma file; the Figma file holds the light theme only,
-   so the dark values below are derived here from the same primitives. */
+/* Colors and type follow the Designo file "Recipe Collection: redesign": white, ink and one blue.
+   The file holds the light theme only, so the dark values below are derived here. */
 :root {
   /* Primitives */
   --neutral-0: #ffffff;
-  --neutral-50: #f7f6f3;
-  --neutral-100: #efede8;
-  --neutral-200: #e1ded6;
-  --neutral-300: #c9c5ba;
-  --neutral-400: #a8a498;
-  --neutral-500: #6b675c;
-  --neutral-600: #55524a;
-  --neutral-700: #3d3b35;
-  --neutral-800: #2a2925;
-  --neutral-900: #1b1a17;
-  --neutral-950: #12110f;
-  --indigo-50: #eef0ff;
-  --indigo-100: #dde1ff;
-  --indigo-200: #bcc3ff;
-  --indigo-400: #7d89f0;
-  --indigo-500: #5563d6;
-  --indigo-600: #3f4cb8;
-  --indigo-700: #323d96;
-  --indigo-900: #1a2058;
+  --neutral-50: #f8f8fb;
+  --neutral-100: #f2f3f8;
+  --neutral-200: #e4e5ee;
+  --neutral-300: #d5d6e2;
+  --neutral-400: #a4a6bd;
+  --neutral-500: #63657e;
+  --neutral-600: #5c5e78;
+  --neutral-700: #35374d;
+  --neutral-800: #212337;
+  --neutral-900: #101128;
+  --neutral-950: #0a0b18;
+  --blue-50: #eef0ff;
+  --blue-100: #dfe2ff;
+  --blue-200: #bfc5ff;
+  --blue-400: #8f99ff;
+  --blue-500: #4a58ff;
+  --blue-600: #1b2cff;
+  --blue-700: #1220c9;
+  --blue-900: #1a2066;
   --matcha-100: #e3f0d3;
   --matcha-300: #a8cf7a;
   --matcha-700: #3c6118;
   --matcha-900: #1f3010;
-  --saffron-100: #fdefc4;
-  --saffron-400: #f2b630;
-  --saffron-700: #7a4f00;
-  --saffron-900: #3a2900;
   --berry-100: #fde0e6;
   --berry-300: #f08aa0;
   --berry-500: #c2284d;
@@ -38,30 +34,30 @@
   --berry-900: #4a0f1f;
 
   /* Color, light */
-  --color-bg-page: var(--neutral-50);
+  --color-bg-page: var(--neutral-0);
   --color-bg-surface: var(--neutral-0);
   --color-bg-subtle: var(--neutral-100);
   --color-bg-disabled: var(--neutral-200);
-  --color-bg-brand: var(--indigo-600);
-  --color-bg-brand-hover: var(--indigo-700);
-  --color-bg-brand-subtle: var(--indigo-50);
+  --color-bg-brand: var(--blue-600);
+  --color-bg-brand-hover: var(--blue-700);
+  --color-bg-brand-subtle: var(--blue-50);
   --color-bg-success: var(--matcha-100);
-  --color-bg-highlight: var(--saffron-100);
+  --color-bg-highlight: var(--blue-600);
   --color-bg-danger: var(--berry-600);
   --color-bg-danger-hover: var(--berry-700);
   --color-bg-danger-subtle: var(--berry-100);
-  --color-bg-overlay: rgb(18 17 15 / 55%);
+  --color-bg-overlay: rgb(10 11 24 / 55%);
   --color-text-primary: var(--neutral-900);
   --color-text-secondary: var(--neutral-600);
   --color-text-muted: var(--neutral-500);
   --color-text-on-brand: var(--neutral-0);
-  --color-text-brand: var(--indigo-700);
+  --color-text-brand: var(--blue-600);
   --color-text-success: var(--matcha-700);
-  --color-text-highlight: var(--saffron-700);
+  --color-text-highlight: var(--neutral-0);
   --color-text-danger: var(--berry-700);
   --color-border-default: var(--neutral-300);
   --color-border-strong: var(--neutral-500);
-  --color-border-focus: var(--indigo-500);
+  --color-border-focus: var(--blue-500);
   --color-border-danger: var(--berry-500);
 
   /* Spacing, 4px steps */
@@ -98,8 +94,8 @@
   --size-border-strong: 2px;
 
   /* Typography */
-  --font-family-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-family-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-family-display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-family-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
@@ -108,13 +104,14 @@
   --font-size-2xl: 1.75rem;
   --font-size-3xl: 2.25rem;
   --font-size-4xl: 3rem;
+  --font-tracking-tight: -0.03em;
   --font-line-tight: 1.15;
   --font-line-snug: 1.3;
   --font-line-normal: 1.5;
   --font-line-relaxed: 1.65;
 
   /* Effects */
-  --shadow-raised: 0 1px 2px rgb(18 17 15 / 8%), 0 6px 18px rgb(18 17 15 / 10%);
+  --shadow-raised: 0 1px 2px rgb(16 17 40 / 8%), 0 6px 18px rgb(16 17 40 / 10%);
 
   color-scheme: light;
 }
@@ -125,11 +122,11 @@
     --color-bg-surface: var(--neutral-900);
     --color-bg-subtle: var(--neutral-800);
     --color-bg-disabled: var(--neutral-700);
-    --color-bg-brand: var(--indigo-400);
-    --color-bg-brand-hover: var(--indigo-200);
-    --color-bg-brand-subtle: var(--indigo-900);
+    --color-bg-brand: var(--blue-400);
+    --color-bg-brand-hover: var(--blue-200);
+    --color-bg-brand-subtle: var(--blue-900);
     --color-bg-success: var(--matcha-900);
-    --color-bg-highlight: var(--saffron-900);
+    --color-bg-highlight: var(--blue-400);
     --color-bg-danger: var(--berry-300);
     --color-bg-danger-hover: var(--berry-100);
     --color-bg-danger-subtle: var(--berry-900);
@@ -138,13 +135,13 @@
     --color-text-secondary: var(--neutral-300);
     --color-text-muted: var(--neutral-400);
     --color-text-on-brand: var(--neutral-950);
-    --color-text-brand: var(--indigo-200);
+    --color-text-brand: var(--blue-200);
     --color-text-success: var(--matcha-300);
-    --color-text-highlight: var(--saffron-400);
+    --color-text-highlight: var(--neutral-950);
     --color-text-danger: var(--berry-300);
     --color-border-default: var(--neutral-700);
     --color-border-strong: var(--neutral-400);
-    --color-border-focus: var(--indigo-200);
+    --color-border-focus: var(--blue-200);
     --color-border-danger: var(--berry-300);
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%), 0 6px 18px rgb(0 0 0 / 45%);
     color-scheme: dark;
@@ -156,11 +153,11 @@
   --color-bg-surface: var(--neutral-900);
   --color-bg-subtle: var(--neutral-800);
   --color-bg-disabled: var(--neutral-700);
-  --color-bg-brand: var(--indigo-400);
-  --color-bg-brand-hover: var(--indigo-200);
-  --color-bg-brand-subtle: var(--indigo-900);
+  --color-bg-brand: var(--blue-400);
+  --color-bg-brand-hover: var(--blue-200);
+  --color-bg-brand-subtle: var(--blue-900);
   --color-bg-success: var(--matcha-900);
-  --color-bg-highlight: var(--saffron-900);
+  --color-bg-highlight: var(--blue-400);
   --color-bg-danger: var(--berry-300);
   --color-bg-danger-hover: var(--berry-100);
   --color-bg-danger-subtle: var(--berry-900);
@@ -169,13 +166,13 @@
   --color-text-secondary: var(--neutral-300);
   --color-text-muted: var(--neutral-400);
   --color-text-on-brand: var(--neutral-950);
-  --color-text-brand: var(--indigo-200);
+  --color-text-brand: var(--blue-200);
   --color-text-success: var(--matcha-300);
-  --color-text-highlight: var(--saffron-400);
+  --color-text-highlight: var(--neutral-950);
   --color-text-danger: var(--berry-300);
   --color-border-default: var(--neutral-700);
   --color-border-strong: var(--neutral-400);
-  --color-border-focus: var(--indigo-200);
+  --color-border-focus: var(--blue-200);
   --color-border-danger: var(--berry-300);
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%), 0 6px 18px rgb(0 0 0 / 45%);
   color-scheme: dark;

@@ -3,11 +3,11 @@ import { createI18n } from 'vue-i18n'
 export interface UITranslations {
   // Header
   recipeCollection: string
+  recipes: string
+  all: string
   language: string
   cuisine: string
   theme: string
-  allCuisines: string
-  recipesFound: string
   
   home: string
   navVote: string
@@ -18,8 +18,8 @@ export interface UITranslations {
   system: string
   minutes: string
   close: string
+  zoomImage: string
   retry: string
-  footerNote: string
   notFoundTitle: string
   notFoundDescription: string
   offlineTitle: string
@@ -69,8 +69,6 @@ export interface UITranslations {
   step: string
   
   // Legal, source, submit and admin
-  footerImpressum: string
-  footerPrivacy: string
   sourceHeading: string
   sourceNote: string
   sourceLink: string
@@ -125,11 +123,11 @@ const messages = {
   en: {
     // Header
     recipeCollection: 'Recipe Collection',
+    recipes: 'Recipes',
+    all: 'All',
     language: 'Language',
     cuisine: 'Cuisine',
     theme: 'Theme',
-    allCuisines: 'All Cuisines',
-    recipesFound: 'recipes found',
     
     home: 'Home',
     navVote: 'Vote',
@@ -140,8 +138,8 @@ const messages = {
     system: 'System',
     minutes: 'min',
     close: 'Close',
+    zoomImage: 'Enlarge picture',
     retry: 'Try again',
-    footerNote: 'Recipes from around the world in English, German, Japanese and Thai.',
     notFoundTitle: 'Page not found',
     notFoundDescription: 'This page does not exist or has moved.',
     offlineTitle: 'You\'re Offline',
@@ -191,8 +189,6 @@ const messages = {
     step: 'Step',
     
     // Legal, source, submit and admin
-    footerImpressum: 'Legal notice',
-    footerPrivacy: 'Privacy policy',
     sourceHeading: 'Source',
     sourceNote: 'This recipe was first published on {site}. Its text and pictures come from there and belong to their authors.',
     sourceLink: 'Read the original recipe on {site}',
@@ -246,11 +242,11 @@ const messages = {
   de: {
     // Header
     recipeCollection: 'Rezeptsammlung',
+    recipes: 'Rezepte',
+    all: 'Alle',
     language: 'Sprache',
     cuisine: 'Küche',
     theme: 'Design',
-    allCuisines: 'Alle Küchen',
-    recipesFound: 'Rezepte gefunden',
     
     home: 'Start',
     navVote: 'Abstimmen',
@@ -261,8 +257,8 @@ const messages = {
     system: 'System',
     minutes: 'Min.',
     close: 'Schließen',
+    zoomImage: 'Bild vergrößern',
     retry: 'Erneut versuchen',
-    footerNote: 'Rezepte aus aller Welt auf Englisch, Deutsch, Japanisch und Thai.',
     notFoundTitle: 'Seite nicht gefunden',
     notFoundDescription: 'Diese Seite gibt es nicht oder sie ist umgezogen.',
     offlineTitle: 'Du bist offline',
@@ -312,8 +308,6 @@ const messages = {
     step: 'Schritt',
     
     // Legal, source, submit and admin
-    footerImpressum: 'Impressum',
-    footerPrivacy: 'Datenschutz',
     sourceHeading: 'Quelle',
     sourceNote: 'Dieses Rezept wurde zuerst auf {site} veröffentlicht. Text und Bilder stammen von dort und gehören ihren Urhebern.',
     sourceLink: 'Originalrezept auf {site} lesen',
@@ -367,11 +361,11 @@ const messages = {
   jp: {
     // Header
     recipeCollection: 'レシピコレクション',
+    recipes: 'レシピ',
+    all: 'すべて',
     language: '言語',
     cuisine: '料理',
     theme: 'テーマ',
-    allCuisines: 'すべての料理',
-    recipesFound: 'レシピが見つかりました',
     
     home: 'ホーム',
     navVote: '投票',
@@ -382,8 +376,8 @@ const messages = {
     system: 'システム',
     minutes: '分',
     close: '閉じる',
+    zoomImage: '画像を拡大',
     retry: '再試行',
-    footerNote: '世界のレシピを英語、ドイツ語、日本語、タイ語で。',
     notFoundTitle: 'ページが見つかりません',
     notFoundDescription: 'このページは存在しないか、移動しました。',
     offlineTitle: 'オフラインです',
@@ -433,8 +427,6 @@ const messages = {
     step: 'ステップ',
     
     // Legal, source, submit and admin
-    footerImpressum: '運営者情報 (Impressum)',
-    footerPrivacy: 'プライバシーポリシー',
     sourceHeading: '出典',
     sourceNote: 'このレシピは最初に{site}で公開されました。文章と画像はそちらのもので、著作者に帰属します。',
     sourceLink: '{site}で元のレシピを読む',
@@ -488,11 +480,11 @@ const messages = {
   th: {
     // Header
     recipeCollection: 'คอลเลกชันสูตรอาหาร',
+    recipes: 'สูตรอาหาร',
+    all: 'ทั้งหมด',
     language: 'ภาษา',
     cuisine: 'ประเภทอาหาร',
     theme: 'ธีม',
-    allCuisines: 'อาหารทุกประเภท',
-    recipesFound: 'สูตรอาหารที่พบ',
     
     home: 'หน้าหลัก',
     navVote: 'โหวต',
@@ -503,8 +495,8 @@ const messages = {
     system: 'ตามระบบ',
     minutes: 'นาที',
     close: 'ปิด',
+    zoomImage: 'ขยายรูปภาพ',
     retry: 'ลองอีกครั้ง',
-    footerNote: 'สูตรอาหารจากทั่วโลก เป็นภาษาอังกฤษ เยอรมัน ญี่ปุ่น และไทย',
     notFoundTitle: 'ไม่พบหน้านี้',
     notFoundDescription: 'หน้านี้ไม่มีอยู่หรือถูกย้ายแล้ว',
     offlineTitle: 'คุณออฟไลน์อยู่',
@@ -554,8 +546,6 @@ const messages = {
     step: 'ขั้นตอนที่',
     
     // Legal, source, submit and admin
-    footerImpressum: 'ข้อมูลผู้ให้บริการ (Impressum)',
-    footerPrivacy: 'นโยบายความเป็นส่วนตัว',
     sourceHeading: 'แหล่งที่มา',
     sourceNote: 'สูตรอาหารนี้เผยแพร่ครั้งแรกที่ {site} ข้อความและรูปภาพมาจากที่นั่นและเป็นของเจ้าของผลงาน',
     sourceLink: 'อ่านสูตรต้นฉบับที่ {site}',
