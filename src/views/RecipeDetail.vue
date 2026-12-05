@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import UiBadge from '../ui/UiBadge.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
 import UiIcon from '../ui/UiIcon.vue'
@@ -34,6 +33,13 @@ const recipeData = computed(() => {
 const sourceHost = computed(() => {
   const address = recipe.value?.url
   return address && URL.canParse(address) ? new URL(address).hostname.replace(/^www\./, '') : ''
+})
+
+const summary = computed(() => {
+  const content = recipeData.value
+  if (!content) return ''
+  const counts = [`${content.ingredients.length} ${t('ingredients')}`, `${content.steps.length} ${t('steps')}`]
+  return [recipe.value?.cuisine, ...counts].filter(Boolean).join(', ')
 })
 
 const refreshHead = () => {
@@ -79,7 +85,7 @@ watch(() => route.params.slug, (slug) => slug && loadRecipe(), { immediate: true
 
 <template>
   <div class="page">
-    <div>
+    <div class="back-row">
       <UiButton variant="ghost" size="sm" @click="goBackToHome">
         <UiIcon name="arrow-left" :size="16" />{{ t('backToHome') }}
       </UiButton>
@@ -97,21 +103,17 @@ watch(() => route.params.slug, (slug) => slug && loadRecipe(), { immediate: true
     <template v-else-if="recipeData">
       <div class="page">
         <h1 class="page-title">{{ recipeData.title }}</h1>
-        <div class="meta-row">
-          <UiBadge v-if="recipe?.cuisine" tone="brand">{{ recipe.cuisine }}</UiBadge>
-          <UiBadge>{{ recipeData.ingredients.length }} {{ t('ingredients') }}</UiBadge>
-          <UiBadge>{{ recipeData.steps.length }} {{ t('steps') }}</UiBadge>
-        </div>
+        <p class="recipe-summary">{{ summary }}</p>
         <!-- The text and pictures are copied from this page, so the credit comes before the recipe. -->
         <aside v-if="recipe?.url && sourceHost" class="recipe-source">
-          <h2 class="recipe-source__title">{{ t('sourceHeading') }}</h2>
+          <h2 class="visually-hidden">{{ t('sourceHeading') }}</h2>
           <p>{{ t('sourceNote', { site: sourceHost }) }}</p>
           <a :href="recipe.url" target="_blank" rel="noopener noreferrer">{{ t('sourceLink', { site: sourceHost }) }}</a>
         </aside>
       </div>
 
       <div class="recipe-sections">
-        <section class="recipe-panel">
+        <section class="recipe-panel recipe-panel--ingredients">
           <h2 class="section-title">{{ t('ingredients') }}</h2>
           <ul class="ingredient-list">
             <li v-for="(ingredient, index) in recipeData.ingredients" :key="index">{{ ingredient }}</li>
@@ -122,20 +124,21 @@ watch(() => route.params.slug, (slug) => slug && loadRecipe(), { immediate: true
           <h2 class="section-title">{{ t('instructions') }}</h2>
           <ol class="step-list">
             <li v-for="(step, index) in recipeData.steps" :key="index" class="step-item">
-              <div class="meta-row">
-                <UiBadge tone="brand">{{ index + 1 }}</UiBadge>
+              <span class="step-number" aria-hidden="true">{{ index + 1 }}</span>
+              <div class="step-text">
                 <h3 class="visually-hidden">{{ t('step') }} {{ index + 1 }}</h3>
+                <p>{{ step.content }}</p>
               </div>
               <img
                 v-if="step.image"
                 class="step-image"
                 :src="step.image"
                 :alt="`${t('step')} ${index + 1}`"
-                loading="lazy"
+                :loading="index === 0 ? 'eager' : 'lazy'"
+                :fetchpriority="index === 0 ? 'high' : 'auto'"
                 decoding="async"
                 @error="hideBrokenImage"
               />
-              <p>{{ step.content }}</p>
             </li>
           </ol>
         </section>

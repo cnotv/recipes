@@ -31,17 +31,18 @@ const chooseTheme = (value: string | undefined) => {
   <div class="app-shell">
     <a class="skip-link" href="#main">{{ t('skipToContent') }}</a>
     <UiHeader :brand="t('recipeCollection')">
-      <router-link class="app-nav-link" to="/">{{ t('home') }}</router-link>
+      <router-link class="app-nav-link" to="/">{{ t('recipes') }}</router-link>
       <router-link class="app-nav-link" to="/vote/new">{{ t('navVote') }}</router-link>
       <router-link class="app-nav-link" to="/submit">{{ t('navSubmit') }}</router-link>
       <template #actions>
         <UiSelect
           :label="t('language')"
+          hide-label
           :options="languageOptions"
           :model-value="currentLanguage"
           @update:model-value="chooseLanguage"
         />
-        <UiSelect :label="t('theme')" :options="themeOptions" :model-value="mode" @update:model-value="chooseTheme" />
+        <UiSelect hide-label :label="t('theme')" :options="themeOptions" :model-value="mode" @update:model-value="chooseTheme" />
       </template>
     </UiHeader>
     <PwaStatus />

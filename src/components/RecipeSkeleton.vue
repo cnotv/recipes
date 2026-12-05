@@ -4,7 +4,7 @@ import UiSkeleton from '../ui/UiSkeleton.vue'
 
 <template>
   <div class="recipe-skeleton">
-    <UiSkeleton height="9rem" />
+    <UiSkeleton class="recipe-skeleton__media" height="auto" />
     <UiSkeleton width="70%" height="1.25rem" />
     <UiSkeleton width="40%" />
   </div>
@@ -15,9 +15,9 @@ import UiSkeleton from '../ui/UiSkeleton.vue'
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--size-border) solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
+}
+
+.recipe-skeleton .recipe-skeleton__media {
+  aspect-ratio: 5 / 4;
 }
 </style>

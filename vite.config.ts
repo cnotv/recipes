@@ -3,8 +3,8 @@ import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 
-// Both fonts are used on every page, and the browser only finds them after the stylesheet; preloading
-// them lets the text paint once, in its final font, instead of painting again when the font arrives.
+// The font is used on every page, and the browser only finds it after the stylesheet; preloading
+// it lets the text paint once, in its final font, instead of painting again when the font arrives.
 const preloadFonts = (): Plugin => ({
   name: 'preload-fonts',
   transformIndexHtml: {
@@ -34,8 +34,8 @@ export default defineConfig({
         name: 'Recipe Collection',
         short_name: 'Recipes',
         description: 'Recipes from around the world in English, German, Japanese and Thai.',
-        theme_color: '#3f4cb8',
-        background_color: '#f7f6f3',
+        theme_color: '#1b2cff',
+        background_color: '#ffffff',
         display: 'standalone',
         scope: '/',
         start_url: '/',

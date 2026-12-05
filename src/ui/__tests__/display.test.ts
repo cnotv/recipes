@@ -69,7 +69,7 @@ describe('UiRecipeCard', () => {
   it('renders the recipe and a winner flag', () => {
     const wrapper = mount(UiRecipeCard, { props: { recipe, minutesLabel: 'min', highlight: 'Winner' } })
     expect(wrapper.find('h3').text()).toBe('Gyudon')
-    expect(wrapper.text()).toContain('25 min')
+    expect(wrapper.find('.ui-recipe-card__meta').text()).toBe('Japanese, 25 min')
     expect(wrapper.find('.ui-badge--highlight').text()).toBe('Winner')
   })
 

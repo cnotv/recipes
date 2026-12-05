@@ -15,14 +15,21 @@ import {
 import UiIcon from './UiIcon.vue'
 import type { SelectOption } from './types'
 
-defineProps<{ label: string; options: SelectOption[]; placeholder?: string; disabled?: boolean }>()
+defineProps<{
+  label: string
+  options: SelectOption[]
+  placeholder?: string
+  disabled?: boolean
+  /** Keeps the label for screen readers only, where the chosen value already says what it is. */
+  hideLabel?: boolean
+}>()
 const model = defineModel<string>()
 const id = useId()
 </script>
 
 <template>
   <div class="ui-field">
-    <label class="ui-field__label" :for="id">{{ label }}</label>
+    <label class="ui-field__label" :class="{ 'visually-hidden': hideLabel }" :for="id">{{ label }}</label>
     <SelectRoot v-model="model" :disabled="disabled">
       <SelectTrigger :id="id" class="ui-field__control ui-select__trigger">
         <SelectValue :placeholder="placeholder" />

@@ -4,9 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import RecipeSkeleton from '../components/RecipeSkeleton.vue'
 import UiButton from '../ui/UiButton.vue'
+import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
 import UiRecipeCard from '../ui/UiRecipeCard.vue'
-import UiSelect from '../ui/UiSelect.vue'
 import UiToast from '../ui/UiToast.vue'
 import { useCuisinePreference } from '../composables/useCuisinePreference'
 import { useInfiniteScroll } from '../composables/useInfiniteScroll'
@@ -15,7 +15,7 @@ import { useRecipes } from '../composables/useRecipes'
 import type { RecipeMetadata } from '../composables/useRecipes'
 import type { SupportedLanguage } from '../types/Recipe'
 
-// The select cannot hold an empty value, so "all cuisines" travels under this key.
+// A toggle cannot hold an empty value, so "all cuisines" travels under this key.
 const ALL_CUISINES = 'all'
 const recipesPerPage = 12
 
@@ -35,13 +35,7 @@ const error = ref('')
 const currentDisplayCount = ref(recipesPerPage)
 const isLoadingMore = ref(false)
 
-const availableCuisines = computed(() => {
-  const counts = recipeMetadata.value.reduce(
-    (found, recipe) => found.set(cuisineOf(recipe), (found.get(cuisineOf(recipe)) ?? 0) + 1),
-    new Map<string, number>(),
-  )
-  return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name))
-})
+const availableCuisines = computed(() => [...new Set(recipeMetadata.value.map(cuisineOf))].sort((a, b) => a.localeCompare(b)))
 
 const filteredRecipes = computed(() =>
   recipeMetadata.value.filter(
@@ -55,14 +49,14 @@ const displayedRecipes = computed(() => filteredRecipes.value.slice(0, currentDi
 const hasMoreRecipes = computed(() => currentDisplayCount.value < filteredRecipes.value.length)
 
 const cuisineOptions = computed(() => [
-  { value: ALL_CUISINES, label: `${t('allCuisines')} (${recipeMetadata.value.length})` },
-  ...availableCuisines.value.map(({ name, count }) => ({ value: name, label: `${name} (${count})` })),
+  { value: ALL_CUISINES, label: `${t('all')} ${recipeMetadata.value.length}` },
+  ...availableCuisines.value.map((name) => ({ value: name, label: name })),
 ])
 
 const cuisineChoice = computed(() => selectedCuisine.value || ALL_CUISINES)
 
-const chooseCuisine = (value: string | undefined) => {
-  selectedCuisine.value = value === undefined || value === ALL_CUISINES ? '' : value
+const chooseCuisine = (value: string) => {
+  selectedCuisine.value = value === ALL_CUISINES ? '' : value
 }
 
 const { reset: resetInfiniteScroll } = useInfiniteScroll(() => {
@@ -111,21 +105,15 @@ watch(currentLanguage, (language) => router.replace({ ...route, query: { ...rout
 
 <template>
   <div class="page">
-    <div class="page-heading">
-      <h1 class="page-title">{{ t('recipeCollection') }}</h1>
-      <p v-if="!loading && !error" class="page-note">{{ filteredRecipes.length }} {{ t('recipesFound') }}</p>
-    </div>
+    <h1 class="page-title">{{ t('recipes') }}</h1>
 
-    <div class="filters">
-      <!-- Keyed by the count because the select keeps the label it first rendered for the chosen value. -->
-      <UiSelect
-        :key="recipeMetadata.length"
-        :label="t('cuisine')"
-        :options="cuisineOptions"
-        :model-value="cuisineChoice"
-        @update:model-value="chooseCuisine"
-      />
-    </div>
+    <UiChoiceChips
+      v-if="!loading && !error"
+      :label="t('cuisine')"
+      :options="cuisineOptions"
+      :model-value="cuisineChoice"
+      @update:model-value="chooseCuisine"
+    />
 
     <UiToast
       v-if="showLanguageDetectionInfo"

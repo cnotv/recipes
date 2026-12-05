@@ -40,6 +40,11 @@ describe('recipe detail view', () => {
     expect(wrapper.find('a[href="https://example.com/curry"]').exists()).toBe(true)
   })
 
+  it('sums the recipe up in one line', async () => {
+    const { wrapper } = await mountDetail('/recipe/curry')
+    expect(wrapper.find('.recipe-summary').text()).toBe('Thai, 2 Ingredients, 2 Steps')
+  })
+
   it('takes the language from the address', async () => {
     const { wrapper } = await mountDetail('/recipe/curry?lang=de')
     expect(wrapper.find('h1').text()).toBe('Gruenes Curry')

@@ -50,6 +50,20 @@ describe('home view', () => {
     expect(wrapper.text()).not.toContain('Pasta number 0')
   })
 
+  it('is headed Recipes and narrows the list when a cuisine chip is pressed', async () => {
+    const { wrapper } = await mountHome()
+    expect(wrapper.find('h1').text()).toBe('Recipes')
+    const chip = (name: string) => wrapper.findAll('.ui-chips button').find((button) => button.text() === name)
+    await chip('Thai')?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Green curry')
+    expect(wrapper.text()).not.toContain('Pasta number 0')
+    // Pressing the chosen chip again must not leave the group with nothing chosen.
+    await chip('Thai')?.trigger('click')
+    await flushPromises()
+    expect(chip('Thai')?.attributes('aria-pressed') ?? chip('Thai')?.attributes('aria-checked')).toBe('true')
+  })
+
   it('follows the language preference and writes it to the address', async () => {
     const { wrapper, router } = await mountHome()
     useLanguagePreference().setLanguage('de')

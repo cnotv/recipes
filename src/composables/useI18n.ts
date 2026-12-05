@@ -3,11 +3,11 @@ import { createI18n } from 'vue-i18n'
 export interface UITranslations {
   // Header
   recipeCollection: string
+  recipes: string
+  all: string
   language: string
   cuisine: string
   theme: string
-  allCuisines: string
-  recipesFound: string
   
   home: string
   navVote: string
@@ -125,11 +125,11 @@ const messages = {
   en: {
     // Header
     recipeCollection: 'Recipe Collection',
+    recipes: 'Recipes',
+    all: 'All',
     language: 'Language',
     cuisine: 'Cuisine',
     theme: 'Theme',
-    allCuisines: 'All Cuisines',
-    recipesFound: 'recipes found',
     
     home: 'Home',
     navVote: 'Vote',
@@ -246,11 +246,11 @@ const messages = {
   de: {
     // Header
     recipeCollection: 'Rezeptsammlung',
+    recipes: 'Rezepte',
+    all: 'Alle',
     language: 'Sprache',
     cuisine: 'Küche',
     theme: 'Design',
-    allCuisines: 'Alle Küchen',
-    recipesFound: 'Rezepte gefunden',
     
     home: 'Start',
     navVote: 'Abstimmen',
@@ -367,11 +367,11 @@ const messages = {
   jp: {
     // Header
     recipeCollection: 'レシピコレクション',
+    recipes: 'レシピ',
+    all: 'すべて',
     language: '言語',
     cuisine: '料理',
     theme: 'テーマ',
-    allCuisines: 'すべての料理',
-    recipesFound: 'レシピが見つかりました',
     
     home: 'ホーム',
     navVote: '投票',
@@ -488,11 +488,11 @@ const messages = {
   th: {
     // Header
     recipeCollection: 'คอลเลกชันสูตรอาหาร',
+    recipes: 'สูตรอาหาร',
+    all: 'ทั้งหมด',
     language: 'ภาษา',
     cuisine: 'ประเภทอาหาร',
     theme: 'ธีม',
-    allCuisines: 'อาหารทุกประเภท',
-    recipesFound: 'สูตรอาหารที่พบ',
     
     home: 'หน้าหลัก',
     navVote: 'โหวต',

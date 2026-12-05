@@ -14,8 +14,7 @@
     "build:static": "vue-tsc -b && VITE_DATA_SOURCE=static vite build && tsx scripts/build-static-data.ts dist"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@hono/node-server": "^2.1.6",
     "hono": "^4.13.16",
     "reka-ui": "^2.11.0",
