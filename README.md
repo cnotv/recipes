@@ -53,6 +53,19 @@ model is stored in the database and applies to the next import, without a restar
 Limits: 5 submissions per address per hour, 10 admin sign in attempts per 15 minutes, pages up to 5 MB and 10 seconds, public
 addresses only. The Netlify preview has no server, so `/submit` shows a notice there.
 
+### Blocked sites
+
+A suggested link whose import fails stays in `/admin` under "Suggested links", to add or dismiss. Some sites answer the server
+with a refusal but not a home connection, so such a recipe is fetched on your own computer and sent to the server, where it
+waits for approval like any other:
+
+```bash
+RECIPES_SERVER_URL=https://your-domain pnpm add-recipe 'https://www.justonecookbook.com/instant-pot-honey-spare-ribs/'
+```
+
+Put `RECIPES_ADMIN_TOKEN` (and, if you like, `RECIPES_SERVER_URL`, default `http://localhost:4330`) in the untracked `.env`.
+The page and its cover picture are fetched locally; translation runs on the server.
+
 ## Legal pages and pictures
 
 `/impressum` and `/datenschutz` print the data in `src/legal/operator.ts`; no page links to them. Every value there is a bracketed placeholder until the

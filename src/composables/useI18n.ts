@@ -91,6 +91,7 @@ export interface UITranslations {
   submitAnother: string
   submitFailedTitle: string
   submitFailedFallback: string
+  submitSavedAsSuggestion: string
   submitTryAnother: string
   adminTitle: string
   adminLoading: string
@@ -102,6 +103,9 @@ export interface UITranslations {
   adminEmptyTitle: string
   adminNotTranslated: string
   adminSource: string
+  adminSuggestionsTitle: string
+  adminSuggestionsHint: string
+  adminDismiss: string
   adminApprove: string
   adminReject: string
   adminApproved: string
@@ -211,6 +215,7 @@ const messages = {
     submitAnother: 'Submit another link',
     submitFailedTitle: 'This link could not be imported',
     submitFailedFallback: 'The import did not finish.',
+    submitSavedAsSuggestion: 'The link is saved as a suggestion, to be looked at later.',
     submitTryAnother: 'Try another link',
     adminTitle: 'Approve recipes',
     adminLoading: 'Loading',
@@ -222,6 +227,9 @@ const messages = {
     adminEmptyTitle: 'Nothing is waiting for approval',
     adminNotTranslated: 'Not translated',
     adminSource: 'Source',
+    adminSuggestionsTitle: 'Suggested links',
+    adminSuggestionsHint: 'These could not be imported. To add one, run its command on your own computer, or dismiss it.',
+    adminDismiss: 'Dismiss',
     adminApprove: 'Approve',
     adminReject: 'Reject',
     adminApproved: '{title} was approved and published.',
@@ -330,6 +338,7 @@ const messages = {
     submitAnother: 'Weiteren Link einreichen',
     submitFailedTitle: 'Dieser Link konnte nicht importiert werden',
     submitFailedFallback: 'Der Import wurde nicht abgeschlossen.',
+    submitSavedAsSuggestion: 'Der Link ist als Vorschlag gespeichert und wird später angesehen.',
     submitTryAnother: 'Anderen Link versuchen',
     adminTitle: 'Rezepte freigeben',
     adminLoading: 'Wird geladen',
@@ -341,6 +350,9 @@ const messages = {
     adminEmptyTitle: 'Nichts wartet auf Freigabe',
     adminNotTranslated: 'Nicht übersetzt',
     adminSource: 'Quelle',
+    adminSuggestionsTitle: 'Vorgeschlagene Links',
+    adminSuggestionsHint: 'Diese konnten nicht importiert werden. Zum Hinzufügen den Befehl auf dem eigenen Rechner ausführen, sonst verwerfen.',
+    adminDismiss: 'Verwerfen',
     adminApprove: 'Freigeben',
     adminReject: 'Ablehnen',
     adminApproved: '{title} wurde freigegeben und veröffentlicht.',
@@ -449,6 +461,7 @@ const messages = {
     submitAnother: '別のリンクを投稿',
     submitFailedTitle: 'このリンクは取り込めませんでした',
     submitFailedFallback: '取り込みが完了しませんでした。',
+    submitSavedAsSuggestion: 'リンクは提案として保存され、後で確認されます。',
     submitTryAnother: '別のリンクを試す',
     adminTitle: 'レシピの承認',
     adminLoading: '読み込み中',
@@ -460,6 +473,9 @@ const messages = {
     adminEmptyTitle: '承認待ちはありません',
     adminNotTranslated: '未翻訳',
     adminSource: '出典',
+    adminSuggestionsTitle: '提案されたリンク',
+    adminSuggestionsHint: '取り込めなかったリンクです。追加するには自分のパソコンでコマンドを実行してください。不要なら削除できます。',
+    adminDismiss: '削除',
     adminApprove: '承認',
     adminReject: '却下',
     adminApproved: '{title}を承認して公開しました。',
@@ -568,6 +584,7 @@ const messages = {
     submitAnother: 'ส่งลิงก์อื่น',
     submitFailedTitle: 'นำเข้าลิงก์นี้ไม่ได้',
     submitFailedFallback: 'การนำเข้าไม่เสร็จสิ้น',
+    submitSavedAsSuggestion: 'บันทึกลิงก์ไว้เป็นข้อเสนอแล้ว และจะตรวจดูภายหลัง',
     submitTryAnother: 'ลองลิงก์อื่น',
     adminTitle: 'อนุมัติสูตรอาหาร',
     adminLoading: 'กำลังโหลด',
@@ -579,6 +596,9 @@ const messages = {
     adminEmptyTitle: 'ไม่มีรายการรออนุมัติ',
     adminNotTranslated: 'ยังไม่ได้แปล',
     adminSource: 'แหล่งที่มา',
+    adminSuggestionsTitle: 'ลิงก์ที่เสนอ',
+    adminSuggestionsHint: 'ลิงก์เหล่านี้นำเข้าไม่ได้ หากต้องการเพิ่มให้รันคำสั่งบนคอมพิวเตอร์ของคุณ หรือกดยกเลิก',
+    adminDismiss: 'ยกเลิก',
     adminApprove: 'อนุมัติ',
     adminReject: 'ปฏิเสธ',
     adminApproved: 'อนุมัติและเผยแพร่ {title} แล้ว',

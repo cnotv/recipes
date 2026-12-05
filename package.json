@@ -8,6 +8,7 @@
     "dev": "concurrently --kill-others --names api,web \"node --watch server/index.ts\" \"vite\"",
     "build": "vue-tsc -b && vite build",
     "start": "node server/index.ts",
+    "add-recipe": "node --env-file-if-exists=.env scripts/add-recipe.ts",
     "lint": "eslint .",
     "typecheck": "vue-tsc -b",
     "test": "vitest run",

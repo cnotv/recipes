@@ -13,11 +13,12 @@ import {
   fetchAdminSession,
   fetchAdminSettings,
   fetchPendingSubmissions,
+  fetchSuggestions,
   saveAdminModel,
   signInAsAdmin,
   signOutAdmin,
 } from '../lib/submissionApi'
-import type { ModelOption, PendingSubmission } from '../types/submission'
+import type { ModelOption, PendingSubmission, Suggestion } from '../types/submission'
 
 const { t } = useI18n()
 
@@ -29,6 +30,7 @@ const phase = ref<Phase>('loading')
 const token = ref('')
 const signInError = ref<string | undefined>()
 const submissions = ref<PendingSubmission[]>([])
+const suggestions = ref<Suggestion[]>([])
 const chosenLanguage = ref<Record<string, string>>({})
 const notice = ref<string | undefined>()
 const catalogue = ref<ModelOption[]>([])
@@ -57,6 +59,7 @@ const loadList = async (): Promise<void> => {
   }
   submissions.value = list
   chosenLanguage.value = Object.fromEntries(list.map((item) => [item.id, languagesOf(item)[0] ?? 'en']))
+  suggestions.value = await fetchSuggestions()
   phase.value = 'list'
 }
 
@@ -84,6 +87,7 @@ const signIn = async (): Promise<void> => {
 const signOut = async (): Promise<void> => {
   await signOutAdmin()
   submissions.value = []
+  suggestions.value = []
   settingsNotice.value = undefined
   phase.value = 'signin'
 }
@@ -92,6 +96,15 @@ const decide = async (submission: PendingSubmission, decision: 'approve' | 'reje
   const failure = await decideSubmission(submission.id, decision)
   notice.value = failure ?? t(decision === 'approve' ? 'adminApproved' : 'adminRejected', { title: titleOf(submission) })
   if (failure === undefined) submissions.value = submissions.value.filter((item) => item.id !== submission.id)
+}
+
+// A visitor wrote the link and the command is pasted into a shell, so it must not close the quotes.
+const commandFor = (suggestion: Suggestion): string => `pnpm add-recipe '${suggestion.url.split("'").join('%27')}'`
+
+const dismiss = async (suggestion: Suggestion): Promise<void> => {
+  const failure = await decideSubmission(suggestion.id, 'reject')
+  notice.value = failure ?? t('adminRejected', { title: suggestion.url })
+  if (failure === undefined) suggestions.value = suggestions.value.filter((item) => item.id !== suggestion.id)
 }
 
 onMounted(async () => {
@@ -171,6 +184,19 @@ onMounted(async () => {
           <UiButton variant="danger" @click="decide(submission, 'reject')">{{ t('adminReject') }}</UiButton>
         </div>
       </article>
+
+      <section v-if="suggestions.length > 0" class="admin-view__suggestions">
+        <h2 class="admin-view__settings-title">{{ t('adminSuggestionsTitle') }}</h2>
+        <p class="admin-view__hint">{{ t('adminSuggestionsHint') }}</p>
+        <article v-for="suggestion in suggestions" :key="suggestion.id" class="admin-view__item">
+          <a class="admin-view__source" :href="suggestion.url" target="_blank" rel="noopener noreferrer">{{ suggestion.url }}</a>
+          <p class="admin-view__hint">{{ suggestion.reason }}</p>
+          <code class="admin-view__command">{{ commandFor(suggestion) }}</code>
+          <div class="admin-view__actions">
+            <UiButton variant="danger" @click="dismiss(suggestion)">{{ t('adminDismiss') }}</UiButton>
+          </div>
+        </article>
+      </section>
     </template>
   </div>
 </template>
@@ -207,6 +233,12 @@ onMounted(async () => {
   justify-content: space-between;
 }
 
+.admin-view__command {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.admin-view__suggestions,
 .admin-view__settings {
   display: grid;
   gap: var(--space-4);
@@ -214,6 +246,12 @@ onMounted(async () => {
   border: var(--size-border) solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--color-bg-surface);
+}
+
+.admin-view__suggestions {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .admin-view__settings-title {

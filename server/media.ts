@@ -32,7 +32,7 @@ const toWebp = (bytes: Buffer, width: number): Promise<Buffer> =>
  * Stores one source picture and returns its local path. An empty string means the picture is gone or
  * unreadable, so the link is dropped. A network failure throws: the link stays and a later run retries.
  */
-const storeImage = async (store: MediaStore, sourceUrl: string): Promise<string> => {
+export const storeImage = async (store: MediaStore, sourceUrl: string): Promise<string> => {
   const path = localImagePath(sourceUrl)
   const fileOf = (mediaPath: string): string => join(store.directory, mediaPath.slice(MEDIA_PREFIX.length))
   if (existsSync(fileOf(path)) && existsSync(fileOf(thumbnailPath(path)))) return path
