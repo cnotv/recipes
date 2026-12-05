@@ -52,3 +52,13 @@ describe('recipe metadata', () => {
     expect(metadata.tags).toContain('Vegetarian')
   })
 })
+
+describe('card picture', () => {
+  const languages = { en: { title: 'Soup', ingredients: ['salt'], steps: [{ image: 'step.jpg', content: 'Stir.' }] } }
+
+  it('prefers the cover, which shows the finished dish, over the first step', () => {
+    expect(processRecipe({ cover: 'dish.jpg', languages }, 'soup.json', new Date()).metadata.featuredImage).toBe('dish.jpg')
+    expect(processRecipe({ languages }, 'soup.json', new Date()).metadata.featuredImage).toBe('step.jpg')
+  })
+})
+
