@@ -18,6 +18,7 @@ export interface UITranslations {
   system: string
   minutes: string
   close: string
+  zoomImage: string
   retry: string
   notFoundTitle: string
   notFoundDescription: string
@@ -137,6 +138,7 @@ const messages = {
     system: 'System',
     minutes: 'min',
     close: 'Close',
+    zoomImage: 'Enlarge picture',
     retry: 'Try again',
     notFoundTitle: 'Page not found',
     notFoundDescription: 'This page does not exist or has moved.',
@@ -255,6 +257,7 @@ const messages = {
     system: 'System',
     minutes: 'Min.',
     close: 'Schließen',
+    zoomImage: 'Bild vergrößern',
     retry: 'Erneut versuchen',
     notFoundTitle: 'Seite nicht gefunden',
     notFoundDescription: 'Diese Seite gibt es nicht oder sie ist umgezogen.',
@@ -373,6 +376,7 @@ const messages = {
     system: 'システム',
     minutes: '分',
     close: '閉じる',
+    zoomImage: '画像を拡大',
     retry: '再試行',
     notFoundTitle: 'ページが見つかりません',
     notFoundDescription: 'このページは存在しないか、移動しました。',
@@ -491,6 +495,7 @@ const messages = {
     system: 'ตามระบบ',
     minutes: 'นาที',
     close: 'ปิด',
+    zoomImage: 'ขยายรูปภาพ',
     retry: 'ลองอีกครั้ง',
     notFoundTitle: 'ไม่พบหน้านี้',
     notFoundDescription: 'หน้านี้ไม่มีอยู่หรือถูกย้ายแล้ว',

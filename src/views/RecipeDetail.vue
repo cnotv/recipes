@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import UiButton from '../ui/UiButton.vue'
+import UiDialog from '../ui/UiDialog.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
 import UiIcon from '../ui/UiIcon.vue'
 import UiSkeleton from '../ui/UiSkeleton.vue'
@@ -73,7 +74,13 @@ const loadRecipe = async () => {
 const goBackToHome = () => router.push({ name: 'home', query: { lang: currentLanguage.value } })
 
 const hideBrokenImage = (event: Event) => {
-  if (event.target instanceof HTMLElement) event.target.hidden = true
+  const control = event.target instanceof HTMLElement ? event.target.closest('button') : null
+  if (control) control.hidden = true
+}
+
+const zoomed = ref<{ src: string; title: string } | null>(null)
+const closeZoom = (open: boolean) => {
+  if (!open) zoomed.value = null
 }
 
 watch([recipeData, currentLanguage], refreshHead, { immediate: true })
@@ -129,20 +136,31 @@ watch(() => route.params.slug, (slug) => slug && loadRecipe(), { immediate: true
                 <h3 class="visually-hidden">{{ t('step') }} {{ index + 1 }}</h3>
                 <p>{{ step.content }}</p>
               </div>
-              <img
+              <button
                 v-if="step.image"
-                class="step-image"
-                :src="step.image"
-                :alt="`${t('step')} ${index + 1}`"
-                :loading="index === 0 ? 'eager' : 'lazy'"
-                :fetchpriority="index === 0 ? 'high' : 'auto'"
-                decoding="async"
-                @error="hideBrokenImage"
-              />
+                class="step-zoom"
+                type="button"
+                :aria-label="`${t('zoomImage')}: ${t('step')} ${index + 1}`"
+                @click="zoomed = { src: step.image, title: `${t('step')} ${index + 1}` }"
+              >
+                <img
+                  class="step-image"
+                  :src="step.image"
+                  :alt="`${t('step')} ${index + 1}`"
+                  :loading="index === 0 ? 'eager' : 'lazy'"
+                  :fetchpriority="index === 0 ? 'high' : 'auto'"
+                  decoding="async"
+                  @error="hideBrokenImage"
+                />
+              </button>
             </li>
           </ol>
         </section>
       </div>
+
+      <UiDialog wide :open="zoomed !== null" :title="zoomed?.title ?? ''" :close-label="t('close')" @update:open="closeZoom">
+        <img v-if="zoomed" class="zoom-image" :src="zoomed.src" :alt="zoomed.title" />
+      </UiDialog>
     </template>
   </div>
 </template>

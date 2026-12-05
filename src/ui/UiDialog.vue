@@ -11,7 +11,7 @@ import {
 import { useId } from 'vue'
 import UiIconButton from './UiIconButton.vue'
 
-defineProps<{ title: string; description?: string; closeLabel: string }>()
+defineProps<{ title: string; description?: string; closeLabel: string; wide?: boolean }>()
 // Reka leaves the id of the content empty, which is invalid HTML; a generated one replaces it.
 const contentId = useId()
 const open = defineModel<boolean>('open', { default: false })
@@ -21,7 +21,7 @@ const open = defineModel<boolean>('open', { default: false })
   <DialogRoot v-model:open="open">
     <DialogPortal>
       <DialogOverlay class="ui-dialog__overlay" />
-      <DialogContent :id="contentId" class="ui-dialog__content">
+      <DialogContent :id="contentId" class="ui-dialog__content" :class="{ 'ui-dialog__content--wide': wide }">
         <div class="ui-dialog__head">
           <DialogTitle class="ui-dialog__title">{{ title }}</DialogTitle>
           <DialogClose as-child><UiIconButton icon="close" :label="closeLabel" size="sm" /></DialogClose>
@@ -60,6 +60,12 @@ const open = defineModel<boolean>('open', { default: false })
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   box-shadow: var(--shadow-raised);
+}
+
+.ui-dialog__content--wide {
+  width: min(56rem, calc(100vw - var(--space-4)));
+  max-height: 95vh;
+  padding: var(--space-4);
 }
 
 .ui-dialog__head {

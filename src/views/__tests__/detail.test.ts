@@ -50,6 +50,16 @@ describe('recipe detail view', () => {
     expect(wrapper.find('h1').text()).toBe('Gruenes Curry')
   })
 
+  it('opens a step picture large when pressed', async () => {
+    loadRecipe.mockResolvedValueOnce({ ...recipe, languages: { en: { title: 'Green curry', ingredients: [], steps: [{ image: '/media/a.webp', content: 'Simmer it' }] } } })
+    const { wrapper } = await mountDetail('/recipe/curry')
+    expect(document.querySelector('.zoom-image')).toBeNull()
+    await wrapper.find('button[aria-label="Enlarge picture: Step 1"]').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('.zoom-image')?.getAttribute('src')).toBe('/media/a.webp')
+    wrapper.unmount()
+  })
+
   it('says so when the recipe does not exist', async () => {
     const router = createTestRouter()
     await router.push('/recipe/nothing')
