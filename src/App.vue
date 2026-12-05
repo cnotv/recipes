@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PwaStatus from './components/PwaStatus.vue'
-import UiFooter from './ui/UiFooter.vue'
 import UiHeader from './ui/UiHeader.vue'
 import UiSelect from './ui/UiSelect.vue'
 import { isSupportedLanguage, supportedLanguages, useLanguagePreference } from './composables/useLanguagePreference'
@@ -47,10 +46,5 @@ const chooseTheme = (value: string | undefined) => {
     </UiHeader>
     <PwaStatus />
     <main id="main" class="app-main"><router-view /></main>
-    <UiFooter>
-      <router-link to="/impressum">{{ t('footerImpressum') }}</router-link>
-      <router-link to="/datenschutz">{{ t('footerPrivacy') }}</router-link>
-      <template #note>{{ t('footerNote') }}</template>
-    </UiFooter>
   </div>
 </template>
