@@ -1,5 +1,6 @@
 import type { Diet } from '../../scripts/recipe-types'
 import type { RecipeMetadata } from '../composables/useRecipes'
+import { ingredientName } from './ingredientParts'
 
 export type MinuteRange = [from: number, to: number]
 
@@ -59,3 +60,22 @@ export const activeFilterCount = (filters: RecipeFilters): number =>
   filters.difficulties.length +
   filters.diets.length +
   [filters.totalMinutes, filters.preparationMinutes, filters.cookingMinutes].filter((range) => range !== null).length
+
+// Forms of an ingredient that are still that ingredient ("garlic cloves", "garlic paste").
+const FORM_WORDS = new Set(['clove', 'cloves', 'paste', 'powder', 'leaves', 'seeds', 'flakes'])
+
+const isVarietyOf = (name: string, other: string): boolean =>
+  name.endsWith(` ${other}`) ||
+  (name.startsWith(`${other} `) && FORM_WORDS.has(name.slice(other.length + 1))) ||
+  name === `${other}s` ||
+  name === `${other}es`
+
+/** Every distinct ingredient across the recipes, for the filter's choices. A variety folds into the plain ingredient when that is listed too ("kosher salt" and "garlic cloves" into "salt" and "garlic"). */
+export const ingredientNames = (recipes: RecipeMetadata[]): string[] => {
+  const names = new Set(recipes.flatMap((recipe) => recipe.ingredients.map(ingredientName)).filter(Boolean))
+  const plainest = (name: string): string => {
+    const plainer = [...names].filter((other) => other !== name && isVarietyOf(name, other)).sort((first, second) => first.length - second.length)[0]
+    return plainer === undefined ? name : plainest(plainer)
+  }
+  return [...new Set([...names].map(plainest))].sort((first, second) => first.localeCompare(second))
+}

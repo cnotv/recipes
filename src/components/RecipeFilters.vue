@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiButton from '../ui/UiButton.vue'
 import UiFilterButton from '../ui/UiFilterButton.vue'
+import UiCheckbox from '../ui/UiCheckbox.vue'
+import UiInput from '../ui/UiInput.vue'
 import UiMultiChips from '../ui/UiMultiChips.vue'
 import UiRangeSlider from '../ui/UiRangeSlider.vue'
-import UiTagsInput from '../ui/UiTagsInput.vue'
 import type { Diet } from '../../scripts/recipe-types'
 import type { RecipeMetadata } from '../composables/useRecipes'
 import { formatDuration } from '../lib/duration'
-import { activeFilterCount, NO_FILTERS, timeBounds } from '../lib/recipeFilters'
+import { activeFilterCount, ingredientNames, NO_FILTERS, timeBounds } from '../lib/recipeFilters'
 import type { MinuteRange, RecipeFilters } from '../lib/recipeFilters'
 
 const props = defineProps<{ recipes: RecipeMetadata[] }>()
@@ -41,6 +42,14 @@ const cuisineOptions = computed(() =>
     .sort((first, second) => first.localeCompare(second))
     .map((name) => ({ value: name, label: name })),
 )
+const ingredientSearch = ref('')
+const allIngredients = computed(() => ingredientNames(props.recipes))
+// Chosen terms stay listed even when the search hides them, so they can always be unticked.
+const visibleIngredients = computed(() =>
+  allIngredients.value.filter((name) => name.includes(ingredientSearch.value.trim().toLowerCase()) || filters.value.ingredients.includes(name)),
+)
+const toggleIngredient = (name: string, on: boolean) =>
+  update('ingredients', on ? [...filters.value.ingredients, name] : filters.value.ingredients.filter((chosen) => chosen !== name))
 const difficultyOptions = computed(() =>
   DIFFICULTIES.map((value) => ({ value, label: t(`difficulty${value.charAt(0).toUpperCase()}${value.slice(1)}`) })),
 )
@@ -83,13 +92,12 @@ const activeCount = computed(() => activeFilterCount(filters.value))
       />
     </UiFilterButton>
     <UiFilterButton icon="bowl" :label="t('ingredientsFilter')" :count="filters.ingredients.length">
-      <UiTagsInput
-        :label="t('ingredientsFilter')"
-        :placeholder="t('ingredientsFilterPlaceholder')"
-        :remove-label="t('removeFilter')"
-        :model-value="filters.ingredients"
-        @update:model-value="update('ingredients', $event)"
-      />
+      <UiInput v-model="ingredientSearch" type="search" hide-label :label="t('ingredientsFilter')" :placeholder="t('ingredientsFilterPlaceholder')" />
+      <ul class="recipe-filters__ingredients">
+        <li v-for="name in visibleIngredients" :key="name">
+          <UiCheckbox :label="name" :model-value="filters.ingredients.includes(name)" @update:model-value="toggleIngredient(name, $event === true)" />
+        </li>
+      </ul>
     </UiFilterButton>
     <UiFilterButton icon="clock" :label="t('timeFilter')" :count="timeCount">
       <UiRangeSlider
@@ -116,5 +124,14 @@ const activeCount = computed(() => activeFilterCount(filters.value))
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+.recipe-filters__ingredients {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 16rem;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
 }
 </style>
