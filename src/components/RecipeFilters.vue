@@ -68,13 +68,13 @@ const activeCount = computed(() => activeFilterCount(filters.value))
 
 <template>
   <div class="recipe-filters" role="group" :aria-label="t('filters')">
-    <UiFilterButton :label="t('cuisine')" :count="filters.cuisines.length">
+    <UiFilterButton icon="globe" :label="t('cuisine')" :count="filters.cuisines.length">
       <UiMultiChips :label="t('cuisine')" :options="cuisineOptions" :model-value="filters.cuisines" @update:model-value="update('cuisines', $event)" />
     </UiFilterButton>
-    <UiFilterButton :label="t('difficulty')" :count="filters.difficulties.length">
+    <UiFilterButton icon="signal" :label="t('difficulty')" :count="filters.difficulties.length">
       <UiMultiChips :label="t('difficulty')" :options="difficultyOptions" :model-value="filters.difficulties" @update:model-value="update('difficulties', $event)" />
     </UiFilterButton>
-    <UiFilterButton :label="t('dietFilter')" :count="filters.diets.length">
+    <UiFilterButton icon="leaf" :label="t('dietFilter')" :count="filters.diets.length">
       <UiMultiChips
         :label="t('dietFilter')"
         :options="dietOptions"
@@ -82,7 +82,7 @@ const activeCount = computed(() => activeFilterCount(filters.value))
         @update:model-value="update('diets', $event.filter((value): value is Diet => DIETS.some((diet) => diet.value === value)))"
       />
     </UiFilterButton>
-    <UiFilterButton :label="t('ingredientsFilter')" :count="filters.ingredients.length">
+    <UiFilterButton icon="bowl" :label="t('ingredientsFilter')" :count="filters.ingredients.length">
       <UiTagsInput
         :label="t('ingredientsFilter')"
         :placeholder="t('ingredientsFilterPlaceholder')"
@@ -91,7 +91,7 @@ const activeCount = computed(() => activeFilterCount(filters.value))
         @update:model-value="update('ingredients', $event)"
       />
     </UiFilterButton>
-    <UiFilterButton :label="t('timeFilter')" :count="timeCount">
+    <UiFilterButton icon="clock" :label="t('timeFilter')" :count="timeCount">
       <UiRangeSlider
         v-for="field in TIME_FIELDS"
         :key="field.filter"

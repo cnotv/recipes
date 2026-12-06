@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { PopoverContent, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import UiIcon from './UiIcon.vue'
+import type { IconName } from './types'
 
-defineProps<{ label: string; count?: number }>()
+defineProps<{ label: string; icon: IconName; count?: number }>()
 </script>
 
 <template>
   <PopoverRoot>
     <PopoverTrigger class="ui-filter-button" :class="{ 'ui-filter-button--active': (count ?? 0) > 0 }">
-      {{ label }}<span v-if="count" class="ui-filter-button__count">{{ count }}</span>
-      <UiIcon name="chevron-down" :size="14" />
+      <UiIcon :name="icon" :size="18" />
+      <span class="ui-filter-button__label">{{ label }}</span>
+      <span v-if="count" class="ui-filter-button__count">{{ count }}</span>
+      <UiIcon class="ui-filter-button__chevron" name="chevron-down" :size="14" />
     </PopoverTrigger>
     <PopoverContent class="ui-filter-button__panel" side="bottom" align="start" :side-offset="8">
       <slot />
@@ -53,6 +56,28 @@ defineProps<{ label: string; count?: number }>()
   background: var(--color-bg-brand);
   color: var(--color-text-on-brand);
   font-size: var(--font-size-xs);
+}
+
+/* On a phone the icon alone stands for the filter; the name stays for screen readers. */
+@media (max-width: 40rem) {
+  .ui-filter-button__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ui-filter-button__chevron {
+    display: none;
+  }
+
+  .ui-filter-button {
+    min-width: var(--size-control-md);
+    justify-content: center;
+    padding: 0 var(--space-3);
+  }
 }
 
 .ui-filter-button__panel {
