@@ -2,9 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import RecipeFilters from '../components/RecipeFilters.vue'
 import RecipeSkeleton from '../components/RecipeSkeleton.vue'
 import UiButton from '../ui/UiButton.vue'
-import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
 import UiRecipeCard from '../ui/UiRecipeCard.vue'
 import UiToast from '../ui/UiToast.vue'
@@ -14,10 +14,11 @@ import { isSupportedLanguage, useLanguagePreference } from '../composables/useLa
 import { useRecipeSearch } from '../composables/useRecipeSearch'
 import { useRecipes } from '../composables/useRecipes'
 import type { RecipeMetadata } from '../composables/useRecipes'
+import { formatDuration } from '../lib/duration'
+import { activeFilterCount, filterRecipes, NO_FILTERS } from '../lib/recipeFilters'
+import type { RecipeFilters as RecipeFilterState } from '../lib/recipeFilters'
 import type { SupportedLanguage } from '../types/Recipe'
 
-// A toggle cannot hold an empty value, so "all cuisines" travels under this key.
-const ALL_CUISINES = 'all'
 const recipesPerPage = 12
 const SEARCH_DELAY_MS = 250
 
@@ -27,7 +28,7 @@ const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 const { currentLanguage, getLanguageName, wasLanguageAutoDetected, setLanguage } = useLanguagePreference()
-const { selectedCuisine } = useCuisinePreference()
+const { selectedCuisines } = useCuisinePreference()
 const { loadRecipeIndex } = useRecipes()
 const { searchText } = useRecipeSearch()
 
@@ -38,29 +39,29 @@ const error = ref('')
 const currentDisplayCount = ref(recipesPerPage)
 const isLoadingMore = ref(false)
 
-const availableCuisines = computed(() => [...new Set(recipeMetadata.value.map(cuisineOf))].sort((a, b) => a.localeCompare(b)))
+const filters = ref<RecipeFilterState>({ ...NO_FILTERS, cuisines: selectedCuisines.value })
 
 const filteredRecipes = computed(() =>
-  recipeMetadata.value.filter(
-    (recipe) =>
-      recipe.languages.includes(currentLanguage.value) &&
-      (selectedCuisine.value === '' || cuisineOf(recipe) === selectedCuisine.value),
+  filterRecipes(
+    recipeMetadata.value.filter((recipe) => recipe.languages.includes(currentLanguage.value)),
+    filters.value,
   ),
 )
 
 const displayedRecipes = computed(() => filteredRecipes.value.slice(0, currentDisplayCount.value))
 const hasMoreRecipes = computed(() => currentDisplayCount.value < filteredRecipes.value.length)
+const filtersActive = computed(() => activeFilterCount(filters.value) > 0)
 
-const cuisineOptions = computed(() => [
-  { value: ALL_CUISINES, label: `${t('all')} ${recipeMetadata.value.length}` },
-  ...availableCuisines.value.map((name) => ({ value: name, label: name })),
-])
-
-const cuisineChoice = computed(() => selectedCuisine.value || ALL_CUISINES)
-
-const chooseCuisine = (value: string) => {
-  selectedCuisine.value = value === ALL_CUISINES ? '' : value
-}
+const cardOf = (recipe: RecipeMetadata) => ({
+  title: recipe.title,
+  cuisine: cuisineOf(recipe),
+  duration: formatDuration(recipe.estimatedTime, { hours: t('hoursShort'), minutes: t('minutes') }),
+  imageUrl: recipe.featuredImage ?? undefined,
+  badges: [
+    { text: t(`difficulty${recipe.difficulty.charAt(0).toUpperCase()}${recipe.difficulty.slice(1).toLowerCase()}`), tone: 'neutral' as const },
+    recipe.diets.includes('vegan') ? { text: t('dietVegan'), tone: 'success' as const } : { text: t('notVegan'), tone: 'neutral' as const },
+  ],
+})
 
 const { reset: resetInfiniteScroll } = useInfiniteScroll(() => {
   if (isLoadingMore.value) return
@@ -101,7 +102,10 @@ onMounted(async () => {
   showLanguageDetectionInfo.value = wasLanguageAutoDetected.value
 })
 
-watch([currentLanguage, selectedCuisine], resetDisplayedRecipes)
+watch([currentLanguage, filters], resetDisplayedRecipes)
+watch(() => filters.value.cuisines, (cuisines) => {
+  selectedCuisines.value = cuisines
+})
 
 // The server matches title and every ingredient, so typing reloads the list after a pause.
 // ponytail: out of order replies are not guarded; add a request counter if the API gets slow.
@@ -119,13 +123,7 @@ watch(currentLanguage, (language) => router.replace({ ...route, query: { ...rout
   <div class="page">
     <h1 class="visually-hidden">{{ t('recipes') }}</h1>
 
-    <UiChoiceChips
-      v-if="!loading && !error"
-      :label="t('cuisine')"
-      :options="cuisineOptions"
-      :model-value="cuisineChoice"
-      @update:model-value="chooseCuisine"
-    />
+    <RecipeFilters v-if="!loading && !error" v-model="filters" :recipes="recipeMetadata" />
 
     <UiToast
       v-if="showLanguageDetectionInfo"
@@ -149,7 +147,7 @@ watch(currentLanguage, (language) => router.replace({ ...route, query: { ...rout
       v-else-if="filteredRecipes.length === 0"
       :heading-level="2"
       icon="search"
-      :title="searchText.trim() === '' ? t('noRecipes') : t('noSearchResults')"
+      :title="filtersActive ? t('noFilterMatch') : searchText.trim() === '' ? t('noRecipes') : t('noSearchResults')"
       :description="t('noRecipesAvailable', { language: getLanguageName(currentLanguage) })"
     />
 
@@ -158,15 +156,9 @@ watch(currentLanguage, (language) => router.replace({ ...route, query: { ...rout
         <UiRecipeCard
           v-for="(recipe, position) in displayedRecipes"
           :key="recipe.slug"
-          :recipe="{
-            title: recipe.title,
-            cuisine: cuisineOf(recipe),
-            minutes: recipe.estimatedTime,
-            imageUrl: recipe.featuredImage ?? undefined,
-          }"
+          :recipe="cardOf(recipe)"
           :heading-level="2"
           :eager="position < 2"
-          :minutes-label="t('minutes')"
           @open="viewRecipe(recipe, currentLanguage)"
         />
         <template v-if="isLoadingMore">

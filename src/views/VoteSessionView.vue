@@ -11,6 +11,7 @@ import UiProgressBar from '../ui/UiProgressBar.vue'
 import UiRecipeCard from '../ui/UiRecipeCard.vue'
 import UiToast from '../ui/UiToast.vue'
 import type { BadgeTone } from '../ui/types'
+import { formatDuration } from '../lib/duration'
 import { useVoteSession } from '../composables/useVoteSession'
 import { voteAvailable } from '../composables/voteApi'
 import { pickTitle, useVoteText } from '../composables/voteText'
@@ -84,9 +85,8 @@ const confirmClose = async (): Promise<void> => {
       <section class="vote-options" aria-live="polite">
         <div v-for="option in session.options" :key="option.slug" class="vote-option">
           <UiRecipeCard
-            :recipe="{ title: pickTitle(option.titles), cuisine: option.cuisine ?? '', minutes: option.minutes, imageUrl: option.imageUrl ?? undefined }"
+            :recipe="{ title: pickTitle(option.titles), cuisine: option.cuisine ?? '', duration: formatDuration(option.minutes, { hours: text('hoursShort'), minutes: text('minutes') }), imageUrl: option.imageUrl ?? undefined }"
             :highlight="session.winnerSlugs.includes(option.slug) ? text('winner') : undefined"
-            :minutes-label="text('minutes')"
             @open="router.push({ name: 'recipe-detail', params: { slug: option.slug } })"
           />
           <div class="vote-option__tally">

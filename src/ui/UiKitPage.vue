@@ -21,7 +21,7 @@ import UiTabs from './UiTabs.vue'
 import UiTextarea from './UiTextarea.vue'
 import UiToast from './UiToast.vue'
 import { iconNames } from './icons'
-import type { BadgeTone, ButtonVariant, ForcedState } from './types'
+import type { BadgeTone, ButtonVariant, ForcedState, RecipeCardData } from './types'
 
 const variants: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'danger']
 const states: { label: string; forced?: ForcedState; disabled?: boolean }[] = [
@@ -57,7 +57,7 @@ const tabs = [
 ]
 const dialogOpen = ref(false)
 const toastOpen = ref(false)
-const sampleRecipe = { title: 'Saltimbocca alla romana', cuisine: 'Italian', minutes: 30 }
+const sampleRecipe: RecipeCardData = { title: 'Saltimbocca alla romana', cuisine: 'Italian', duration: '30 min', badges: [{ text: 'Easy', tone: 'neutral' }, { text: 'Vegan', tone: 'success' }] }
 </script>
 
 <template>
@@ -157,8 +157,8 @@ const sampleRecipe = { title: 'Saltimbocca alla romana', cuisine: 'Italian', min
         </div>
         <h2>RecipeCard</h2>
         <div class="ui-page__grid ui-page__grid--cards">
-          <UiRecipeCard :recipe="sampleRecipe" minutes-label="min" />
-          <UiRecipeCard :recipe="sampleRecipe" highlight="Winner" minutes-label="min" />
+          <UiRecipeCard :recipe="sampleRecipe" />
+          <UiRecipeCard :recipe="sampleRecipe" highlight="Winner" />
         </div>
         <h2>Dialog and Toast</h2>
         <div class="ui-page__grid">

@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest'
+import { formatDuration } from './duration'
+
+const labels = { hours: 'h', minutes: 'min' }
+
+describe('formatDuration', () => {
+  it.each([
+    [0, '0 min'],
+    [45, '45 min'],
+    [60, '1 h'],
+    [90, '1 h 30 min'],
+    [125, '2 h 5 min'],
+  ])('writes %i minutes as %s', (minutes, expected) => {
+    expect(formatDuration(minutes, labels)).toBe(expected)
+  })
+})

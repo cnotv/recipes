@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { activeFilterCount, filterRecipes, NO_FILTERS, timeBounds } from './recipeFilters'
+import { buildMetadata } from '../views/__tests__/support'
+
+const curry = buildMetadata({
+  slug: 'curry', title: 'Curry', cuisine: 'Thai', difficulty: 'Easy', estimatedTime: 40, preparationMinutes: 25, cookingMinutes: 15,
+  ingredients: ['1 can coconut milk', '2 tbsp curry paste', '200 g tofu'], diets: ['vegetarian', 'vegan'],
+})
+const stew = buildMetadata({
+  slug: 'stew', title: 'Stew', cuisine: 'German', difficulty: 'Hard', estimatedTime: 180, preparationMinutes: 30, cookingMinutes: 150,
+  ingredients: ['500 g beef', '2 carrots'], diets: [],
+})
+const mystery = buildMetadata({ slug: 'mystery', title: 'Mystery', cuisine: undefined, ingredients: [], diets: [] })
+const recipes = [curry, stew, mystery]
+const slugs = (filters: Partial<typeof NO_FILTERS>) => filterRecipes(recipes, { ...NO_FILTERS, ...filters }).map((recipe) => recipe.slug)
+
+describe('filterRecipes', () => {
+  it('keeps everything without filters', () => {
+    expect(slugs({})).toEqual(['curry', 'stew', 'mystery'])
+  })
+
+  it('matches any chosen cuisine, Unknown for a recipe without one', () => {
+    expect(slugs({ cuisines: ['Thai', 'German'] })).toEqual(['curry', 'stew'])
+    expect(slugs({ cuisines: ['Unknown'] })).toEqual(['mystery'])
+  })
+
+  it('needs every ingredient term, whatever the letter case', () => {
+    expect(slugs({ ingredients: ['Tofu', 'coconut'] })).toEqual(['curry'])
+    expect(slugs({ ingredients: ['tofu', 'beef'] })).toEqual([])
+  })
+
+  it('matches any chosen difficulty', () => {
+    expect(slugs({ difficulties: ['hard'] })).toEqual(['stew'])
+  })
+
+  it('needs every chosen diet', () => {
+    expect(slugs({ diets: ['vegan'] })).toEqual(['curry'])
+    expect(slugs({ diets: ['vegan', 'glutenFree'] })).toEqual([])
+  })
+
+  it('limits total, preparation and cooking time separately', () => {
+    expect(slugs({ totalMinutes: [0, 60] })).toEqual(['curry', 'mystery'])
+    expect(slugs({ cookingMinutes: [60, 200] })).toEqual(['stew'])
+    expect(slugs({ preparationMinutes: [0, 30], cookingMinutes: [0, 20] })).toEqual(['curry', 'mystery'])
+  })
+})
+
+describe('timeBounds', () => {
+  it('runs from zero to the longest recipe rounded up to five minutes', () => {
+    expect(timeBounds(recipes, 'estimatedTime')).toEqual([0, 180])
+    expect(timeBounds([buildMetadata({ slug: 'a', title: 'A', cookingMinutes: 7 })], 'cookingMinutes')).toEqual([0, 10])
+    expect(timeBounds([], 'cookingMinutes')).toEqual([0, 5])
+  })
+})
+
+describe('activeFilterCount', () => {
+  it('counts each chosen value and each time range', () => {
+    expect(activeFilterCount(NO_FILTERS)).toBe(0)
+    expect(activeFilterCount({ ...NO_FILTERS, cuisines: ['Thai', 'German'], diets: ['vegan'], totalMinutes: [0, 30] })).toBe(4)
+  })
+})

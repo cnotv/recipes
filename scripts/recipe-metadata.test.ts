@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   estimateDifficulty,
+  estimateCookingMinutes,
   estimateTime,
   generateSlug,
   processRecipe,
@@ -29,6 +30,15 @@ describe('recipe metadata', () => {
 
   it('adds time mentioned in a step to the base estimate', () => {
     expect(estimateTime(english)).toBe(2 * 5 + 2 * 2 + 120)
+  })
+
+  it('separates the time the steps name from the preparation', () => {
+    expect(estimateCookingMinutes(english)).toBe(120)
+    const { metadata } = processRecipe(soup, 'soup.json', now)
+    expect(metadata.cookingMinutes).toBe(120)
+    expect(metadata.preparationMinutes + metadata.cookingMinutes).toBe(metadata.estimatedTime)
+    expect(metadata.ingredients).toEqual(['4 tomatoes', 'salt'])
+    expect(metadata.diets).toContain('vegan')
   })
 
   it('never estimates below fifteen minutes', () => {

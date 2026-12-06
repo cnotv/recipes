@@ -1,35 +1,22 @@
 import { ref, watch } from 'vue'
 
-const CUISINE_STORAGE_KEY = 'preferred-cuisine'
+const CUISINES_STORAGE_KEY = 'preferred-cuisines'
 
-// Get initial cuisine from localStorage or default to empty (all cuisines)
-const getInitialCuisine = (): string => {
-  if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem(CUISINE_STORAGE_KEY)
-    return saved || ''
-  }
-  return ''
-}
-
-const selectedCuisine = ref<string>(getInitialCuisine())
-
-export const useCuisinePreference = () => {
-  const setCuisine = (cuisine: string) => {
-    selectedCuisine.value = cuisine
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(CUISINE_STORAGE_KEY, cuisine)
-    }
-  }
-
-  // Watch for changes and save to localStorage
-  watch(selectedCuisine, (newCuisine) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(CUISINE_STORAGE_KEY, newCuisine)
-    }
-  })
-
-  return {
-    selectedCuisine,
-    setCuisine
+const readSavedCuisines = (): string[] => {
+  if (typeof window === 'undefined') return []
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(CUISINES_STORAGE_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved.filter((name): name is string => typeof name === 'string') : []
+  } catch {
+    return []
   }
 }
+
+const selectedCuisines = ref<string[]>(readSavedCuisines())
+
+watch(selectedCuisines, (cuisines) => {
+  if (typeof window !== 'undefined') localStorage.setItem(CUISINES_STORAGE_KEY, JSON.stringify(cuisines))
+})
+
+/** The cuisines the reader filtered by last time; empty means all. */
+export const useCuisinePreference = () => ({ selectedCuisines })
