@@ -736,6 +736,10 @@ const messages = {
     adminModelSaved: 'Il modello è salvato.',
     adminModelNoKey: 'OPENROUTER_API_KEY non è impostata, quindi le importazioni usano solo i dati di ricetta presenti nella pagina finché la chiave non viene aggiunta.',
 
+    searchLabel: 'Cerca ricette',
+    searchPlaceholder: 'Titolo o ingrediente',
+    noSearchResults: 'Nessuna ricetta corrisponde alla ricerca',
+
     // Daily voting system
     dailyVote: {
       title: 'Voto quotidiano della ricetta'
