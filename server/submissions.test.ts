@@ -57,7 +57,7 @@ describe('importing a link', () => {
     const cookie = await signIn(app)
     const [item] = pendingListSchema.parse(await (await send(app, 'GET', '/api/admin/submissions', undefined, cookie)).json())
     expect(item.translated).toBe(true)
-    expect(Object.keys(item.recipe.languages)).toEqual(['en', 'de', 'jp', 'th'])
+    expect(Object.keys(item.recipe.languages)).toEqual(['en', 'de', 'jp', 'th', 'it'])
   })
 
   it('falls back to the model for a page without JSON-LD', async () => {

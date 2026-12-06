@@ -24,7 +24,7 @@ const { t } = useI18n()
 
 type Phase = 'loading' | 'disabled' | 'signin' | 'list'
 
-const LANGUAGE_LABELS: Record<string, string> = { en: 'English', de: 'Deutsch', jp: '日本語', th: 'ภาษาไทย' }
+const LANGUAGE_LABELS: Record<string, string> = { en: 'English', de: 'Deutsch', jp: '日本語', th: 'ภาษาไทย', it: 'Italiano' }
 
 const phase = ref<Phase>('loading')
 const token = ref('')

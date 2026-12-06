@@ -78,7 +78,8 @@ describe('detectSourceLanguage', () => {
     ['<html lang="de-DE">', 'de'],
     ['<html lang="ja">', 'jp'],
     ['<html lang="th">', 'th'],
-    ['<html lang="it">', 'en'],
+    ['<html lang="it-IT">', 'it'],
+    ['<html lang="fr">', 'en'],
     ['<html>', 'en'],
   ])('maps %s to %s', (html, expected) => {
     expect(detectSourceLanguage(html)).toBe(expected)

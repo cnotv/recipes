@@ -97,9 +97,9 @@ export const extractJsonLdRecipe = (html: string): ImportedRecipe | undefined =>
     .flatMap((parsed) => (parsed.success ? [toImportedRecipe(parsed.data)] : []))
     .find((recipe) => recipe !== undefined)
 
-const LANGUAGE_BY_CODE: Record<string, SourceLanguage> = { en: 'en', de: 'de', ja: 'jp', th: 'th' }
+const LANGUAGE_BY_CODE: Record<string, SourceLanguage> = { en: 'en', de: 'de', ja: 'jp', th: 'th', it: 'it' }
 
-/** The site's language key for the page's `lang` attribute; other languages are filed under en until translated. */
+/** The site's language key for the page's `lang` attribute; a language the site does not have is filed under en until translated. */
 export const detectSourceLanguage = (html: string): SourceLanguage => {
   const code = /<html[^>]*\slang=["']?([a-z]{2,3})/i.exec(html)?.[1]?.toLowerCase()
   return (code === undefined ? undefined : LANGUAGE_BY_CODE[code]) ?? 'en'

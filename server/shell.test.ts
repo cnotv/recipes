@@ -14,7 +14,7 @@ describe('the app shell', () => {
     const response = await get(app, '/')
     const html = await response.text()
     expect(response.status).toBe(200)
-    expect(html).toContain('<title data-head>Recipe Collection: international recipes in four languages</title>')
+    expect(html).toContain('<title data-head>Recipe Collection: international recipes in five languages</title>')
     expect(html).toContain('rel="canonical" href="https://recipes.test/"')
     expect(html).toContain('"@type":"WebSite"')
   })

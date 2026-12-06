@@ -32,7 +32,7 @@ export type ModelCall = (prompt: ModelPrompt) => Promise<string>
 /** One model the admin can choose for extraction and translation. */
 export type ModelOption = { id: string; name: string }
 
-export type SourceLanguage = 'en' | 'de' | 'jp' | 'th'
+export type SourceLanguage = 'en' | 'de' | 'jp' | 'th' | 'it'
 
 /** A recipe read from a page, in the language of the page. */
 export type ImportedRecipe = {
