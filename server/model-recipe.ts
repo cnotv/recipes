@@ -64,11 +64,15 @@ Translate it into English (en), German (de), Japanese (jp), Thai (th) and Italia
 Answer with one JSON object: {"en": T, "de": T, "jp": T, "th": T, "it": T} where T is {"title": string, "description": string, "ingredients": string[], "steps": string[]}.
 Keep exactly the same number of ingredients and steps, in the same order.`
 
-const toStoredTranslation = ({ title, description, ingredients, steps }: z.infer<typeof translatedSchema>): StoredTranslation => ({
+// The model sees step text only; the pictures belong to the step, so they carry over by position.
+const toStoredTranslation = (
+  { title, description, ingredients, steps }: z.infer<typeof translatedSchema>,
+  stepImages: string[] = [],
+): StoredTranslation => ({
   title,
   ...(description === undefined || description === '' ? {} : { description }),
   ingredients,
-  steps: steps.map((content) => ({ content, image: '' })),
+  steps: steps.map((content, index) => ({ content, image: stepImages[index] ?? '' })),
 })
 
 /** The five site languages from one recipe, or a reason why the model's answer cannot be stored. */
@@ -96,10 +100,10 @@ export const translateRecipe = async (
     )
   if (!parsed.success || !sameShape) throw userError('The language model returned a translation that could not be used')
   return {
-    en: toStoredTranslation(parsed.data.en),
-    de: toStoredTranslation(parsed.data.de),
-    jp: toStoredTranslation(parsed.data.jp),
-    th: toStoredTranslation(parsed.data.th),
-    it: toStoredTranslation(parsed.data.it),
+    en: toStoredTranslation(parsed.data.en, recipe.stepImages),
+    de: toStoredTranslation(parsed.data.de, recipe.stepImages),
+    jp: toStoredTranslation(parsed.data.jp, recipe.stepImages),
+    th: toStoredTranslation(parsed.data.th, recipe.stepImages),
+    it: toStoredTranslation(parsed.data.it, recipe.stepImages),
   }
 }

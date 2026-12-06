@@ -8,7 +8,7 @@ const TRACKING_PARAMETER = /^(utm_|fbclid$|gclid$|mc_|ref$)/
 
 const decodeEntities = (text: string): string => text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, name: string) => ENTITIES[name] ?? whole)
 
-const cleanText = (text: string): string => decodeEntities(text.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
+export const cleanText = (text: string): string => decodeEntities(text.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
 
 /** Plain text of a page for the model: no scripts, styles or tags, cut to `limit` characters. */
 export const htmlToText = (html: string, limit: number): string =>

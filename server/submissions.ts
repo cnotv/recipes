@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
 import { detectSourceLanguage, extractJsonLdRecipe, htmlToText } from './import-recipe.ts'
+import { extractMarkedSteps } from './marked-steps.ts'
 import { extractRecipeWithModel, translateRecipe } from './model-recipe.ts'
 import { localizeStoredRecipe } from './media.ts'
 import { findRecipeById, insertRecipeReturningId, recipeSlugExists, setRecipeStatus } from './recipes.ts'
@@ -112,13 +113,17 @@ const toSingleLanguage = (imported: ImportedRecipe, language: SourceLanguage): R
     title: imported.title,
     ...(imported.description === undefined ? {} : { description: imported.description }),
     ingredients: imported.ingredients,
-    steps: imported.steps.map((content) => ({ content, image: '' })),
+    steps: imported.steps.map((content, index) => ({ content, image: imported.stepImages?.[index] ?? '' })),
   },
 })
 
-const readRecipe = async ({ services }: SubmissionContext, html: string): Promise<ImportedRecipe> => {
+const readRecipe = async ({ services }: SubmissionContext, page: FetchedPage): Promise<ImportedRecipe> => {
+  const html = page.body
   const fromJsonLd = extractJsonLdRecipe(html)
-  if (fromJsonLd !== undefined) return fromJsonLd
+  const marked = extractMarkedSteps(html, page.finalUrl)
+  if (fromJsonLd !== undefined) {
+    return marked === undefined ? fromJsonLd : { ...fromJsonLd, steps: marked.map((step) => step.text), stepImages: marked.map((step) => step.image) }
+  }
   const { callModel } = services
   if (callModel === undefined) throw userError('The page has no recipe data and reading it with a language model is not set up')
   return withReason('The recipe could not be read from the page', () => extractRecipeWithModel(callModel, htmlToText(html, MODEL_PAGE_TEXT_LIMIT)))
@@ -126,7 +131,7 @@ const readRecipe = async ({ services }: SubmissionContext, html: string): Promis
 
 const importSubmission = async (context: SubmissionContext, row: SubmissionRow, given?: FetchedPage): Promise<void> => {
   const page = given ?? (await withReason('The page could not be fetched', () => context.services.fetchPage(row.url)))
-  const imported = await readRecipe(context, page.body)
+  const imported = await readRecipe(context, page)
   const sourceLanguage = detectSourceLanguage(page.body)
   updateSubmission(context, row.id, { status: 'translating' })
   const { callModel } = context.services
