@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AdminSession, AdminSettings, ModelOption, PendingSubmission, Submission, SubmitOutcome } from '../types/submission'
+import type { AdminSession, AdminSettings, ModelOption, PendingSubmission, Submission, SubmitOutcome, Suggestion } from '../types/submission'
 
 const submissionSchema: z.ZodType<Submission> = z.object({
   id: z.string(),
@@ -28,6 +28,8 @@ const pendingListSchema: z.ZodType<PendingSubmission[]> = z.array(
     }),
   }),
 )
+
+const suggestionListSchema: z.ZodType<Suggestion[]> = z.array(z.object({ id: z.string(), url: z.string(), reason: z.string() }))
 
 const adminSessionSchema: z.ZodType<AdminSession> = z.object({ enabled: z.boolean(), signedIn: z.boolean() })
 const adminSettingsSchema: z.ZodType<AdminSettings> = z.object({ model: z.string(), openRouterConfigured: z.boolean() })
@@ -82,6 +84,12 @@ export const fetchPendingSubmissions = async (): Promise<PendingSubmission[] | u
   const response = await request('GET', '/api/admin/submissions').catch(() => undefined)
   const parsed = pendingListSchema.safeParse(response?.ok ? await response.json().catch(() => undefined) : undefined)
   return parsed.success ? parsed.data : undefined
+}
+
+export const fetchSuggestions = async (): Promise<Suggestion[]> => {
+  const response = await request('GET', '/api/admin/suggestions').catch(() => undefined)
+  const parsed = suggestionListSchema.safeParse(response?.ok ? await response.json().catch(() => undefined) : undefined)
+  return parsed.success ? parsed.data : []
 }
 
 export const fetchAdminSettings = async (): Promise<AdminSettings | undefined> => {

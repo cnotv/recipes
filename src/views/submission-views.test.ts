@@ -74,6 +74,7 @@ describe('SubmitView', () => {
     await advance()
     expect(wrapper.text()).toContain('could not be imported')
     expect(wrapper.text()).toContain('The page took too long to load')
+    expect(wrapper.text()).toContain('saved as a suggestion')
     await wrapper.find('button').trigger('click')
     expect(wrapper.find('input').exists()).toBe(true)
   })
@@ -146,6 +147,25 @@ describe('AdminView', () => {
     await flushPromises()
     expect(calls.at(-1)).toMatchObject({ method: 'POST', path: `/api/admin/submissions/${pending[0].id}/approve` })
     expect(wrapper.text()).toContain('Nothing is waiting for approval')
+  })
+
+  it('lists a blocked suggestion with its import command and dismisses it', async () => {
+    const id = '33333333-3333-4333-8333-333333333333'
+    const calls = stubServer([
+      { method: 'GET', path: '/api/admin/session', body: { enabled: true, signedIn: true } },
+      { method: 'GET', path: '/api/admin/submissions', body: [] },
+      { method: 'GET', path: '/api/admin/suggestions', body: [{ id, url: "https://example.com/mum's-ribs", reason: 'The page could not be fetched' }] },
+      { method: 'POST', path: `/api/admin/submissions/${id}/reject`, body: { id, status: 'rejected' } },
+    ])
+    const wrapper = mount(AdminView, { global: { plugins: plugins() } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('The page could not be fetched')
+    expect(wrapper.text()).toContain("pnpm add-recipe 'https://example.com/mum%27s-ribs'")
+
+    await wrapper.findAll('button').find((button) => button.text() === 'Dismiss')?.trigger('click')
+    await flushPromises()
+    expect(calls.at(-1)).toMatchObject({ method: 'POST', path: `/api/admin/submissions/${id}/reject` })
+    expect(wrapper.text()).not.toContain('pnpm add-recipe')
   })
 
   it('picks another OpenRouter model and saves it', async () => {

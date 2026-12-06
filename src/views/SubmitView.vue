@@ -114,6 +114,7 @@ onBeforeUnmount(stopPolling)
     </UiEmptyState>
 
     <UiEmptyState v-else icon="alert" :title="t('submitFailedTitle')" :description="failureReason">
+      <p class="submit-view__intro">{{ t('submitSavedAsSuggestion') }}</p>
       <UiButton variant="secondary" @click="startOver">{{ t('submitTryAnother') }}</UiButton>
     </UiEmptyState>
   </div>

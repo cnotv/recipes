@@ -15,6 +15,9 @@ export type PendingSubmission = {
   recipe: { slug: string; cuisine: string; difficulty: string; languages: Record<string, PendingTranslation> }
 }
 
+/** A suggested link whose import failed, kept for the admin to look at. */
+export type Suggestion = { id: string; url: string; reason: string }
+
 export type AdminSession = { enabled: boolean; signedIn: boolean }
 
 export type ModelOption = { id: string; name: string }

@@ -42,6 +42,21 @@ const publicView = (row: { id: string; status: string; reason: string | null }) 
 const alreadyInCollection = (database: DatabaseSync, normalizedUrl: string): boolean =>
   listSourceUrls(database).some((sourceUrl) => URL.canParse(sourceUrl) && normalizeUrl(sourceUrl) === normalizedUrl)
 
+/** Checks a link before it is queued: public, and neither waiting, decided nor already a recipe. */
+export const checkNewLink = async (
+  { database, services }: SubmissionContext,
+  link: string,
+): Promise<{ url: string; normalizedUrl: string } | { error: string; status?: string; code: 400 | 409 }> => {
+  const checked = await assertPublicUrl(link, services.lookup).catch((error: unknown) => error)
+  if (!(checked instanceof URL)) return { error: userMessage(checked, 'That link cannot be imported'), code: 400 }
+  const normalizedUrl = normalizeUrl(checked.href)
+  const existing = findSubmissionByUrl(database, normalizedUrl)
+  if ((existing !== undefined && existing.status !== 'failed') || alreadyInCollection(database, normalizedUrl)) {
+    return { error: 'This link was already submitted', ...(existing ? { status: existing.status } : {}), code: 409 }
+  }
+  return { url: checked.href, normalizedUrl }
+}
+
 /** Registers the public submission routes and the admin routes, and resumes unfinished imports. */
 export const registerSubmissionRoutes = (
   app: Hono,
@@ -59,14 +74,12 @@ export const registerSubmissionRoutes = (
     }
     const body = submissionBodySchema.safeParse(await request.req.json().catch(() => undefined))
     if (!body.success) return request.json({ error: 'Send a JSON body with a url' }, 400)
-    const checked = await assertPublicUrl(body.data.url, services.lookup).catch((error: unknown) => error)
-    if (!(checked instanceof URL)) return request.json({ error: userMessage(checked, 'That link cannot be imported') }, 400)
-    const normalizedUrl = normalizeUrl(checked.href)
-    const existing = findSubmissionByUrl(database, normalizedUrl)
-    if ((existing !== undefined && existing.status !== 'failed') || alreadyInCollection(database, normalizedUrl)) {
-      return request.json({ error: 'This link was already submitted', ...(existing ? { status: existing.status } : {}) }, 409)
+    const link = await checkNewLink(context, body.data.url)
+    if ('error' in link) {
+      const { code, ...failure } = link
+      return request.json(failure, code)
     }
-    return request.json(publicView(queueSubmission(context, checked.href, normalizedUrl)), 202)
+    return request.json(publicView(queueSubmission(context, link.url, link.normalizedUrl)), 202)
   })
 
   app.get('/api/submissions/:id', (request) => {
