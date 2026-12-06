@@ -1,0 +1,101 @@
+export type UnitSystem = 'original' | 'metric' | 'us'
+
+type UnitKind = 'mass' | 'volume'
+type Unit = { kind: UnitKind; baseAmount: number; system: 'metric' | 'us'; names: string[] }
+
+// Mass in grams, volume in millilitres. Spoons and cups use the US sizes.
+const UNITS: Record<string, Unit> = {
+  g: { kind: 'mass', baseAmount: 1, system: 'metric', names: ['g', 'gram', 'grams', 'gramm'] },
+  kg: { kind: 'mass', baseAmount: 1000, system: 'metric', names: ['kg', 'kilogram', 'kilograms'] },
+  oz: { kind: 'mass', baseAmount: 28.3495, system: 'us', names: ['oz', 'ounce', 'ounces'] },
+  lb: { kind: 'mass', baseAmount: 453.592, system: 'us', names: ['lb', 'lbs', 'pound', 'pounds'] },
+  ml: { kind: 'volume', baseAmount: 1, system: 'metric', names: ['ml', 'milliliter', 'milliliters', 'millilitre', 'millilitres'] },
+  dl: { kind: 'volume', baseAmount: 100, system: 'metric', names: ['dl', 'deciliter', 'deciliters'] },
+  l: { kind: 'volume', baseAmount: 1000, system: 'metric', names: ['l', 'liter', 'liters', 'litre', 'litres'] },
+  tsp: { kind: 'volume', baseAmount: 4.92892, system: 'us', names: ['tsp', 'teaspoon', 'teaspoons', 'tl'] },
+  tbsp: { kind: 'volume', baseAmount: 14.7868, system: 'us', names: ['tbsp', 'tablespoon', 'tablespoons', 'el'] },
+  cup: { kind: 'volume', baseAmount: 236.588, system: 'us', names: ['cup', 'cups', 'tasse', 'tassen'] },
+}
+
+const UNIT_BY_NAME = new Map(Object.entries(UNITS).flatMap(([unit, { names }]) => names.map((name) => [name, unit] as const)))
+
+const UNICODE_FRACTIONS: Record<string, number> = {
+  '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875,
+}
+
+const NUMBER = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:[.,]\d+)?`
+const LINE = new RegExp(`^\\s*(${NUMBER})(?:\\s*[-–]\\s*(${NUMBER}))?\\s*([A-Za-zÄÖÜäöü]+\\.?)?(.*)$`)
+
+export type ParsedIngredient = { low: number; high?: number; unit?: string; rest: string }
+
+const parseNumber = (text: string): number => {
+  const trimmed = text.trim()
+  const unicode = [...trimmed].find((character) => character in UNICODE_FRACTIONS)
+  if (unicode) return (Number.parseFloat(trimmed.replace(unicode, '')) || 0) + UNICODE_FRACTIONS[unicode]
+  const mixed = trimmed.match(/^(\d+)\s+(\d+)\/(\d+)$/)
+  if (mixed) return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3])
+  const fraction = trimmed.match(/^(\d+)\/(\d+)$/)
+  if (fraction) return Number(fraction[1]) / Number(fraction[2])
+  return Number.parseFloat(trimmed.replace(',', '.'))
+}
+
+/** Splits "1 1/2 cups flour" into amount, known unit and the remaining words; undefined when no amount leads the line. */
+export const parseIngredient = (line: string): ParsedIngredient | undefined => {
+  const match = line.match(LINE)
+  if (!match) return undefined
+  const [, low, high, word = '', tail = ''] = match
+  const unit = UNIT_BY_NAME.get(word.replace(/\.$/, '').toLowerCase())
+  return {
+    low: parseNumber(low),
+    high: high === undefined ? undefined : parseNumber(high),
+    unit,
+    rest: unit ? tail.trim() : `${word}${tail}`.trim(),
+  }
+}
+
+const FRACTION_STEPS: Array<[number, string]> = [[0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']]
+const FRACTION_TOLERANCE = 0.04
+
+/** Quarters and thirds for cooking spoons and cups, otherwise at most two decimals. */
+export const formatAmount = (value: number, asFraction: boolean): string => {
+  const nearestWhole = Math.round(value)
+  if (asFraction && nearestWhole > 0 && Math.abs(value - nearestWhole) < FRACTION_TOLERANCE) return String(nearestWhole)
+  const whole = Math.floor(value + FRACTION_TOLERANCE)
+  const remainder = value - whole
+  const fraction = asFraction ? FRACTION_STEPS.find(([step]) => Math.abs(remainder - step) < FRACTION_TOLERANCE) : undefined
+  if (fraction) return `${whole > 0 ? `${whole} ` : ''}${fraction[1]}`
+  const rounded = Math.round(value * 100) / 100
+  return String(Number.isInteger(rounded) ? rounded : rounded.toFixed(rounded * 10 === Math.round(rounded * 10) ? 1 : 2))
+}
+
+const PREFERRED_UNITS: Record<'metric' | 'us', Record<UnitKind, Array<[string, number]>>> = {
+  metric: { mass: [['g', 1000], ['kg', Infinity]], volume: [['ml', 1000], ['l', Infinity]] },
+  // Upper bounds are in grams or millilitres: a tablespoon reads better than 3 teaspoons.
+  us: { mass: [['oz', 453.592], ['lb', Infinity]], volume: [['tsp', 14], ['tbsp', 59], ['cup', Infinity]] },
+}
+
+const convert = (amount: number, unit: string, target: 'metric' | 'us'): { amount: number; unit: string } => {
+  const { kind, baseAmount, system } = UNITS[unit]
+  if (system === target) return { amount, unit }
+  const base = amount * baseAmount
+  const [targetUnit] = PREFERRED_UNITS[target][kind].find(([, upTo]) => base < upTo) ?? PREFERRED_UNITS[target][kind].at(-1) ?? [unit]
+  return { amount: base / UNITS[targetUnit].baseAmount, unit: targetUnit }
+}
+
+/** The ingredient line with every amount multiplied by `factor` and, when asked, its unit converted. */
+export const scaleIngredient = (line: string, factor: number, system: UnitSystem): string => {
+  if (factor === 1 && system === 'original') return line
+  const parsed = parseIngredient(line)
+  if (!parsed) return line
+  const target = system === 'original' ? undefined : system
+  const low = parsed.unit && target ? convert(parsed.low * factor, parsed.unit, target) : { amount: parsed.low * factor, unit: parsed.unit }
+  const high = parsed.high === undefined ? undefined : (parsed.unit && target ? convert(parsed.high * factor, parsed.unit, target) : { amount: parsed.high * factor, unit: parsed.unit })
+  const asFraction = low.unit === 'cup' || low.unit === 'tbsp' || low.unit === 'tsp'
+  // A range keeps the unit of its lower end so both numbers read in the same unit.
+  const highAmount = high === undefined || high.unit === low.unit ? high?.amount : undefined
+  const amountText = [formatAmount(low.amount, asFraction), highAmount === undefined ? '' : formatAmount(highAmount, asFraction)]
+    .filter(Boolean)
+    .join('-')
+  const unitText = low.unit === 'cup' && low.amount > 1.04 ? 'cups' : (low.unit ?? '')
+  return [amountText, unitText, parsed.rest].filter(Boolean).join(' ')
+}

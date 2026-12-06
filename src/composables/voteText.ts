@@ -46,6 +46,7 @@ const english = {
   closeLabel: 'Close',
   winner: 'Winner',
   minutes: 'min',
+  hoursShort: 'h',
   actionFailed: 'That did not work. Try again.',
   loading: 'Loading the vote...',
 }
@@ -98,6 +99,7 @@ const german: Record<VoteTextKey, string> = {
   closeLabel: 'Schließen',
   winner: 'Gewinner',
   minutes: 'Min.',
+  hoursShort: 'Std.',
   actionFailed: 'Das hat nicht geklappt. Versuche es erneut.',
   loading: 'Abstimmung wird geladen...',
 }
@@ -148,6 +150,7 @@ const japanese: Record<VoteTextKey, string> = {
   closeLabel: '閉じる',
   winner: '勝者',
   minutes: '分',
+  hoursShort: '時間',
   actionFailed: 'うまくいきませんでした。もう一度お試しください。',
   loading: '投票を読み込み中...',
 }
@@ -198,6 +201,7 @@ const thai: Record<VoteTextKey, string> = {
   closeLabel: 'ปิด',
   winner: 'ผู้ชนะ',
   minutes: 'นาที',
+  hoursShort: 'ชม.',
   actionFailed: 'ไม่สำเร็จ ลองอีกครั้ง',
   loading: 'กำลังโหลดการโหวต...',
 }
@@ -248,6 +252,7 @@ const italian: Record<VoteTextKey, string> = {
   closeLabel: 'Chiudi',
   winner: 'Vincitrice',
   minutes: 'min',
+  hoursShort: 'h',
   actionFailed: 'Non ha funzionato. Riprova.',
   loading: 'Caricamento della votazione...',
 }

@@ -5,6 +5,8 @@ export type RecipeFile = z.infer<typeof recipeFileSchema>
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
+export type Diet = 'vegetarian' | 'vegan' | 'glutenFree' | 'dairyFree' | 'nutFree' | 'eggFree'
+
 export interface RecipeImage {
   url: string
   alt: string
@@ -24,6 +26,10 @@ export interface RecipeMetadata {
   stepCount: number
   ingredientCount: number
   estimatedTime: number
+  preparationMinutes: number
+  cookingMinutes: number
+  ingredients: string[]
+  diets: Diet[]
   difficulty: Difficulty
   ingredientPreview: string[]
   images: RecipeImage[]

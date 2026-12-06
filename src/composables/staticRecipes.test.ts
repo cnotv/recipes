@@ -4,7 +4,7 @@ import type { RecipeMetadata } from './useRecipes'
 
 const recipe = (overrides: Partial<RecipeMetadata>): RecipeMetadata => ({
   id: 'x', slug: 'x', languages: ['en'], title: 'X', description: '', keywords: '', stepCount: 1, ingredientCount: 1,
-  estimatedTime: 15, difficulty: 'Easy', ingredientPreview: [], images: [], featuredImage: null, dateAdded: '', lastModified: '', tags: [],
+  estimatedTime: 15, difficulty: 'Easy', ingredientPreview: [], preparationMinutes: 10, cookingMinutes: 5, ingredients: [], diets: [], images: [], featuredImage: null, dateAdded: '', lastModified: '', tags: [],
   ...overrides,
 })
 

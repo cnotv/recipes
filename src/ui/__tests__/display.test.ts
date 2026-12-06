@@ -10,6 +10,7 @@ import UiEmptyState from '../UiEmptyState.vue'
 import UiHeader from '../UiHeader.vue'
 import UiFooter from '../UiFooter.vue'
 import UiIcon from '../UiIcon.vue'
+import type { RecipeCardData } from '../types'
 import UiRecipeCard from '../UiRecipeCard.vue'
 import { iconNames } from '../icons'
 import type { BadgeTone } from '../types'
@@ -64,17 +65,18 @@ describe('display components', () => {
 })
 
 describe('UiRecipeCard', () => {
-  const recipe = { title: 'Gyudon', cuisine: 'Japanese', minutes: 25 }
+  const recipe: RecipeCardData = { title: 'Gyudon', cuisine: 'Japanese', duration: '25 min', badges: [{ text: 'Easy', tone: 'neutral' }] }
 
   it('renders the recipe and a winner flag', () => {
-    const wrapper = mount(UiRecipeCard, { props: { recipe, minutesLabel: 'min', highlight: 'Winner' } })
+    const wrapper = mount(UiRecipeCard, { props: { recipe, highlight: 'Winner' } })
     expect(wrapper.find('h3').text()).toBe('Gyudon')
     expect(wrapper.find('.ui-recipe-card__meta').text()).toBe('Japanese, 25 min')
     expect(wrapper.find('.ui-badge--highlight').text()).toBe('Winner')
+    expect(wrapper.find('.ui-recipe-card__badges').text()).toBe('Easy')
   })
 
   it('opens from its single button, reachable by keyboard', async () => {
-    const wrapper = mount(UiRecipeCard, { props: { recipe, minutesLabel: 'min' } })
+    const wrapper = mount(UiRecipeCard, { props: { recipe } })
     const buttons = wrapper.findAll('button')
     expect(buttons).toHaveLength(1)
     await buttons[0].trigger('click')

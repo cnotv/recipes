@@ -1,3 +1,4 @@
+import { detectDiets } from './dietary.ts'
 import type { Difficulty, ProcessedRecipe, RecipeFile, RecipeImage, RecipeMetadata } from './recipe-types.ts'
 
 type RecipeLanguage = NonNullable<RecipeFile['languages']>[string]
@@ -29,21 +30,25 @@ export const generateSlug = (recipe: RecipeFile): string =>
     .replace(/-+/g, '-')
     .trim()
 
+/** Minutes the steps name themselves, such as "simmer for 20 minutes". */
+export const estimateCookingMinutes = (language: RecipeLanguage): number =>
+  (language.steps ?? [])
+    .map((step) => {
+      const match = stepText(step).match(/(\d+)\s*(minutes?|mins?|hours?|hrs?)/i)
+      if (!match) return 0
+      const isHours = /hour|hr/i.test(match[2])
+      return Number.parseInt(match[1], 10) * (isHours ? 60 : 1)
+    })
+    .reduce((sum, minutes) => sum + minutes, 0)
+
 /** Minutes: a base per step and ingredient, plus the first time mentioned in each step. */
-export const estimateTime = (language: RecipeLanguage): number => {
-  const steps = language.steps ?? []
-  const mentionedMinutes = steps.map((step) => {
-    const match = stepText(step).match(/(\d+)\s*(minutes?|mins?|hours?|hrs?)/i)
-    if (!match) return 0
-    const isHours = /hour|hr/i.test(match[2])
-    return Number.parseInt(match[1], 10) * (isHours ? 60 : 1)
-  })
-  const total =
-    steps.length * MINUTES_PER_STEP +
-    (language.ingredients?.length ?? 0) * MINUTES_PER_INGREDIENT +
-    mentionedMinutes.reduce((sum, minutes) => sum + minutes, 0)
-  return Math.max(total, MIN_TOTAL_MINUTES)
-}
+export const estimateTime = (language: RecipeLanguage): number =>
+  Math.max(
+    (language.steps?.length ?? 0) * MINUTES_PER_STEP +
+      (language.ingredients?.length ?? 0) * MINUTES_PER_INGREDIENT +
+      estimateCookingMinutes(language),
+    MIN_TOTAL_MINUTES,
+  )
 
 /** Easy, Medium or Hard from the step, ingredient and technique counts. */
 export const estimateDifficulty = (language: RecipeLanguage): Difficulty => {
@@ -105,16 +110,15 @@ export const generateSearchText = (recipe: RecipeFile): string =>
 /** Cuisine, speed, diet and difficulty tags, without duplicates. */
 export const generateTags = (recipe: RecipeFile, language: RecipeLanguage): string[] => {
   const minutes = estimateTime(language)
-  const ingredientText = (language.ingredients ?? []).join(' ').toLowerCase()
-  const hasMeat = ['meat', 'chicken', 'beef'].some((word) => ingredientText.includes(word))
+  const diets = detectDiets(language.ingredients ?? [])
   const tags = [
     ...(recipe.cuisine ? [recipe.cuisine] : []),
     ...(minutes <= 30 ? ['Quick'] : []),
     ...(minutes <= 15 ? ['Fast'] : []),
     ...(minutes >= 120 ? ['Slow Cook'] : []),
-    ...(ingredientText.includes('vegetarian') || !hasMeat ? ['Vegetarian'] : []),
-    ...(ingredientText.includes('vegan') ? ['Vegan'] : []),
-    ...(/gluten[- ]free/.test(ingredientText) ? ['Gluten-Free'] : []),
+    ...(diets.includes('vegetarian') ? ['Vegetarian'] : []),
+    ...(diets.includes('vegan') ? ['Vegan'] : []),
+    ...(diets.includes('glutenFree') ? ['Gluten-Free'] : []),
     estimateDifficulty(language),
   ]
   return [...new Set(tags)]
@@ -124,6 +128,8 @@ export const generateTags = (recipe: RecipeFile, language: RecipeLanguage): stri
 export const processRecipe = (recipe: RecipeFile, filename: string, now: Date): ProcessedRecipe => {
   const language = primaryLanguage(recipe)
   const images = extractImages(language)
+  const estimatedTime = estimateTime(language)
+  const cookingMinutes = estimateCookingMinutes(language)
   const metadata: RecipeMetadata = {
     id: filename.replace('.json', ''),
     slug: generateSlug(recipe),
@@ -136,7 +142,11 @@ export const processRecipe = (recipe: RecipeFile, filename: string, now: Date): 
     keywords: generateKeywords(recipe, language),
     stepCount: language.steps?.length ?? 0,
     ingredientCount: language.ingredients?.length ?? 0,
-    estimatedTime: estimateTime(language),
+    estimatedTime,
+    preparationMinutes: estimatedTime - Math.min(cookingMinutes, estimatedTime),
+    cookingMinutes: Math.min(cookingMinutes, estimatedTime),
+    ingredients: language.ingredients ?? [],
+    diets: detectDiets(language.ingredients ?? []),
     difficulty: estimateDifficulty(language),
     ingredientPreview: (language.ingredients ?? []).slice(0, 3),
     images,

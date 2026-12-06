@@ -10,7 +10,6 @@ withDefaults(defineProps<{
   highlight?: string
   /** Loads the picture at once and first; set it for the cards that are in view when the page opens. */
   eager?: boolean
-  minutesLabel: string
 }>(), { headingLevel: 3, highlight: undefined, eager: false })
 const emit = defineEmits<{ open: [] }>()
 </script>
@@ -32,7 +31,10 @@ const emit = defineEmits<{ open: [] }>()
       <component :is="`h${headingLevel}`" class="ui-recipe-card__title">
         <button class="ui-recipe-card__open" type="button" @click="emit('open')">{{ recipe.title }}</button>
       </component>
-      <p class="ui-recipe-card__meta">{{ [recipe.cuisine, `${recipe.minutes} ${minutesLabel}`].filter(Boolean).join(', ') }}</p>
+      <p class="ui-recipe-card__meta">{{ [recipe.cuisine, recipe.duration].filter(Boolean).join(', ') }}</p>
+      <ul v-if="recipe.badges?.length" class="ui-recipe-card__badges">
+        <li v-for="badge in recipe.badges" :key="badge.text"><UiBadge :tone="badge.tone">{{ badge.text }}</UiBadge></li>
+      </ul>
     </div>
   </article>
 </template>
@@ -112,6 +114,15 @@ const emit = defineEmits<{ open: [] }>()
 
 .ui-recipe-card:hover .ui-recipe-card__open {
   color: var(--color-text-brand);
+}
+
+.ui-recipe-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: 0;
+  list-style: none;
 }
 
 .ui-recipe-card__meta {

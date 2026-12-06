@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import IngredientList from '../components/IngredientList.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiDialog from '../ui/UiDialog.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
@@ -122,9 +123,7 @@ watch(() => route.params.slug, (slug) => slug && loadRecipe(), { immediate: true
       <div class="recipe-sections">
         <section class="recipe-panel recipe-panel--ingredients">
           <h2 class="section-title">{{ t('ingredients') }}</h2>
-          <ul class="ingredient-list">
-            <li v-for="(ingredient, index) in recipeData.ingredients" :key="index">{{ ingredient }}</li>
-          </ul>
+          <IngredientList :ingredients="recipeData.ingredients" />
         </section>
 
         <section class="recipe-panel">

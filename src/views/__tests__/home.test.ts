@@ -15,6 +15,11 @@ const recipes = [
   ),
 ]
 
+// jsdom has no ResizeObserver, which the time sliders in the filter panel measure with.
+vi.stubGlobal('ResizeObserver', function ResizeObserverStub() {
+  return { observe: () => undefined, unobserve: () => undefined, disconnect: () => undefined }
+})
+
 const loadRecipeIndex = vi.hoisted(() => vi.fn())
 
 vi.mock('../../composables/useRecipes', () => ({
@@ -35,7 +40,7 @@ describe('home view', () => {
       recipes.filter((recipe) => recipe.title.toLowerCase().includes(search.toLowerCase())),
     )
     localStorage.clear()
-    useCuisinePreference().setCuisine('')
+    useCuisinePreference().selectedCuisines.value = []
     useRecipeSearch().closeSearch()
     useLanguagePreference().setLanguage('en')
   })
@@ -70,13 +75,13 @@ describe('home view', () => {
   })
 
   it('narrows the list to the preferred cuisine', async () => {
-    useCuisinePreference().setCuisine('Thai')
+    useCuisinePreference().selectedCuisines.value = ['Thai']
     const { wrapper } = await mountHome()
     expect(wrapper.text()).toContain('Green curry')
     expect(wrapper.text()).not.toContain('Pasta number 0')
   })
 
-  it('is headed Recipes and narrows the list when a cuisine chip is pressed', async () => {
+  it('is headed Recipes and narrows the list by every cuisine chip pressed', async () => {
     const { wrapper } = await mountHome()
     expect(wrapper.find('h1').text()).toBe('Recipes')
     const chip = (name: string) => wrapper.findAll('.ui-chips button').find((button) => button.text() === name)
@@ -84,10 +89,43 @@ describe('home view', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Green curry')
     expect(wrapper.text()).not.toContain('Pasta number 0')
-    // Pressing the chosen chip again must not leave the group with nothing chosen.
-    await chip('Thai')?.trigger('click')
+    await chip('Italian')?.trigger('click')
     await flushPromises()
-    expect(chip('Thai')?.attributes('aria-pressed') ?? chip('Thai')?.attributes('aria-checked')).toBe('true')
+    expect(wrapper.text()).toContain('Green curry')
+    expect(wrapper.text()).toContain('Pasta number 0')
+    await chip('Thai')?.trigger('click')
+    await chip('Italian')?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Pasta number 0')
+    expect(wrapper.text()).toContain('Green curry')
+  })
+
+  it('filters by diet and says when nothing matches', async () => {
+    loadRecipeIndex.mockResolvedValue([
+      buildMetadata({ slug: 'salad', title: 'Green salad', diets: ['vegetarian', 'vegan'] }),
+      buildMetadata({ slug: 'steak', title: 'Steak', diets: [] }),
+    ])
+    const { wrapper } = await mountHome()
+    const chip = (name: string) => wrapper.findAll('.ui-chips button').find((button) => button.text() === name)
+    await chip('Vegan')?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Green salad')
+    expect(wrapper.text()).not.toContain('Steak')
+    await chip('Gluten free')?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('No recipe matches these filters')
+  })
+
+  it('shows hours and minutes, the difficulty and whether the recipe is vegan under each card', async () => {
+    loadRecipeIndex.mockResolvedValue([
+      buildMetadata({ slug: 'salad', title: 'Green salad', difficulty: 'Easy', estimatedTime: 95, diets: ['vegan'] }),
+      buildMetadata({ slug: 'steak', title: 'Steak', difficulty: 'Hard', estimatedTime: 40, diets: [] }),
+    ])
+    const { wrapper } = await mountHome()
+    const cards = wrapper.findAll('.ui-recipe-card')
+    expect(cards[0].find('.ui-recipe-card__meta').text()).toBe('Italian, 1 h 35 min')
+    expect(cards[0].find('.ui-recipe-card__badges').text()).toBe('EasyVegan')
+    expect(cards[1].find('.ui-recipe-card__badges').text()).toBe('HardNot vegan')
   })
 
   it('follows the language preference and writes it to the address', async () => {

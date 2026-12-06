@@ -1,3 +1,4 @@
+import type { Diet } from '../../scripts/recipe-types'
 import type { Recipe } from '../types/Recipe'
 import { listStaticRecipes, loadStaticIndex, resolveStaticSlug } from './staticRecipes'
 
@@ -14,6 +15,10 @@ export interface RecipeMetadata {
   stepCount: number
   ingredientCount: number
   estimatedTime: number
+  preparationMinutes: number
+  cookingMinutes: number
+  ingredients: string[]
+  diets: Diet[]
   difficulty: string
   ingredientPreview: string[]
   images: Array<{ url: string; alt: string; step: number }>

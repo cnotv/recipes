@@ -30,9 +30,13 @@ export type AvatarSize = 'sm' | 'md' | 'lg'
 export type SelectOption = { value: string; label: string }
 export type TabItem = { value: string; label: string }
 
+export type CardBadge = { text: string; tone: BadgeTone }
+
 export type RecipeCardData = {
   title: string
   cuisine: string
-  minutes: number
+  /** The time, already written in the page language, such as "1 h 30 min". */
+  duration: string
   imageUrl?: string
+  badges?: CardBadge[]
 }

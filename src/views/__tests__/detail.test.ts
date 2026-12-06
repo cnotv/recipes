@@ -11,7 +11,7 @@ const recipe: Recipe = {
   url: 'https://example.com/curry',
   cuisine: 'Thai',
   languages: {
-    en: { title: 'Green curry', ingredients: ['coconut milk', 'basil'], steps: [{ image: '', content: 'Simmer it' }, { image: '', content: 'Serve it' }] },
+    en: { title: 'Green curry', ingredients: ['1 cup coconut milk', '200 g tofu', 'basil'], steps: [{ image: '', content: 'Simmer it' }, { image: '', content: 'Serve it' }] },
     de: { title: 'Gruenes Curry', ingredients: ['Kokosmilch'], steps: [{ image: '', content: 'Koecheln' }] },
   },
 }
@@ -35,14 +35,26 @@ describe('recipe detail view', () => {
   it('lists title, ingredients, steps and the source link', async () => {
     const { wrapper } = await mountDetail('/recipe/curry')
     expect(wrapper.find('h1').text()).toBe('Green curry')
-    expect(wrapper.text()).toContain('coconut milk')
+    expect(wrapper.text()).toContain('1 cup coconut milk')
     expect(wrapper.text()).toContain('Simmer it')
     expect(wrapper.find('a[href="https://example.com/curry"]').exists()).toBe(true)
   })
 
   it('sums the recipe up in one line', async () => {
     const { wrapper } = await mountDetail('/recipe/curry')
-    expect(wrapper.find('.recipe-summary').text()).toBe('Thai, 2 Ingredients, 2 Steps')
+    expect(wrapper.find('.recipe-summary').text()).toBe('Thai, 3 Ingredients, 2 Steps')
+  })
+
+  it('keeps the original amounts until the reader scales or converts them', async () => {
+    const { wrapper } = await mountDetail('/recipe/curry')
+    const items = () => wrapper.findAll('.ingredient-list li').map((item) => item.text())
+    expect(items()).toEqual(['1 cup coconut milk', '200 g tofu', 'basil'])
+    await wrapper.find('.ingredient-scale input').setValue('8')
+    expect(items()).toEqual(['2 cups coconut milk', '400 g tofu', 'basil'])
+    await wrapper.findAll('.ingredient-scale button').find((button) => button.text() === 'US')?.trigger('click')
+    expect(items()).toEqual(['2 cups coconut milk', '14.11 oz tofu', 'basil'])
+    await wrapper.findAll('.ingredient-scale button').find((button) => button.text() === 'Back to original amounts')?.trigger('click')
+    expect(items()).toEqual(['1 cup coconut milk', '200 g tofu', 'basil'])
   })
 
   it('takes the language from the address', async () => {
