@@ -45,7 +45,7 @@ model is stored in the database and applies to the next import, without a restar
 
 | Variable | Purpose |
 | --- | --- |
-| `OPENROUTER_API_KEY` | Enables model extraction and translation. Without it JSON-LD pages still import, untranslated. |
+| `OPENROUTER_API_KEY` | Enables model extraction and translation. At every start the server also translates published recipes that lack a site language, once, in the background (`pnpm backfill-translations` does the same by hand). Without it JSON-LD pages still import, untranslated. |
 | `OPENROUTER_MODEL` | Fallback model, default `google/gemma-4-31b-it:free` (262k context); `/admin` overrides it. Free model ids rotate; see https://openrouter.ai/api/v1/models. |
 | `RECIPES_ADMIN_TOKEN` | 16 characters or more; signs in `/admin`. Unset disables admin. |
 | `RECIPES_TRUST_PROXY` | `true` behind the reverse proxy, so the per address rate limit uses the address the proxy appended. |

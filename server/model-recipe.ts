@@ -3,7 +3,7 @@ import type { ImportedRecipe, ModelCall, SourceLanguage } from './submission-typ
 import { userError } from './user-error.ts'
 import type { StoredTranslation } from './types.ts'
 
-const LANGUAGES = ['en', 'de', 'jp', 'th', 'it'] as const
+export const LANGUAGES = ['en', 'de', 'jp', 'th', 'it'] as const
 const LANGUAGE_NAMES: Record<SourceLanguage, string> = { en: 'English', de: 'German', jp: 'Japanese', th: 'Thai', it: 'Italian' }
 
 const shortText = z.string().trim().min(1).max(500)

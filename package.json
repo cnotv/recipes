@@ -9,7 +9,7 @@
     "build": "vue-tsc -b && vite build",
     "start": "node server/index.ts",
     "add-recipe": "node --env-file-if-exists=.env scripts/add-recipe.ts",
-    "backfill-italian": "node --env-file-if-exists=.env scripts/backfill-language.ts",
+    "backfill-translations": "node --env-file-if-exists=.env scripts/backfill-translations.ts",
     "lint": "eslint .",
     "typecheck": "vue-tsc -b",
     "test": "vitest run",

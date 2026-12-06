@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backfillLanguage } from './backfill-language.ts'
+import { backfillTranslations } from './backfill-translations.ts'
 import { findPublishedRecipeBySlug } from './recipes.ts'
 import type { ModelCall } from './submission-types.ts'
 import { createTestDatabase, curry as bareCurry, soup } from './test-support.ts'
@@ -19,23 +19,25 @@ const model: ModelCall = async ({ user }) => {
   return JSON.stringify({ en: one, de: one, jp: one, th: one, it: one })
 }
 
-describe('backfillLanguage', () => {
-  it('adds only the missing Italian text, keeps step pictures and leaves other languages alone', async () => {
+describe('backfillTranslations', () => {
+  it('fills every missing language, keeps step pictures and leaves existing text alone', async () => {
     const database = createTestDatabase([soup, curry])
-    const result = await backfillLanguage(database, model, 'it')
+    const result = await backfillTranslations(database, model)
     expect(result).toEqual({ translated: ['tomato-soup', 'chickpea-curry'], failed: [] })
     const stored = findPublishedRecipeBySlug(database, 'tomato-soup')
-    expect(Object.keys(stored?.languages ?? {})).toEqual(['en', 'de', 'it'])
+    expect(Object.keys(stored?.languages ?? {})).toEqual(['en', 'de', 'jp', 'th', 'it'])
     expect(stored?.languages.it.title).toBe('Tomato Soup IT')
     expect(stored?.languages.it.steps).toEqual([{ content: 'passaggio 0', image: 'a.jpg' }])
+    expect(stored?.languages.th.steps[0].image).toBe('a.jpg')
     expect(stored?.languages.de.title).toBe('Tomatensuppe')
+    expect(Object.keys(findPublishedRecipeBySlug(database, 'chickpea-curry')?.languages ?? {})).toEqual(['en', 'de', 'jp', 'th', 'it'])
   })
 
-  it('skips a recipe that already has the language, so a rerun costs nothing', async () => {
+  it('skips a recipe that already has every language, so a rerun costs nothing', async () => {
     const database = createTestDatabase([soup])
-    await backfillLanguage(database, model, 'it')
+    await backfillTranslations(database, model)
     let calls = 0
-    const result = await backfillLanguage(database, async (request) => (calls += 1, model(request)), 'it')
+    const result = await backfillTranslations(database, async (request) => (calls += 1, model(request)))
     expect(result.translated).toEqual([])
     expect(calls).toBe(0)
   })
@@ -46,7 +48,7 @@ describe('backfillLanguage', () => {
       if (request.user.includes('Chickpea')) return 'not json'
       return model(request)
     }
-    const result = await backfillLanguage(database, flaky, 'it')
+    const result = await backfillTranslations(database, flaky)
     expect(result.translated).toEqual(['tomato-soup'])
     expect(result.failed.map((failure) => failure.slug)).toEqual(['chickpea-curry'])
   })
