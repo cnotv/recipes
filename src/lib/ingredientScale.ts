@@ -14,8 +14,8 @@ const UNITS: Record<string, Unit> = {
   ml: { kind: 'volume', baseAmount: 1, system: 'metric', names: ['ml', 'milliliter', 'milliliters', 'millilitre', 'millilitres'] },
   dl: { kind: 'volume', baseAmount: 100, system: 'metric', names: ['dl', 'deciliter', 'deciliters'] },
   l: { kind: 'volume', baseAmount: 1000, system: 'metric', names: ['l', 'liter', 'liters', 'litre', 'litres'] },
-  tsp: { kind: 'volume', baseAmount: 4.92892, system: 'us', names: ['tsp', 'teaspoon', 'teaspoons', 'tl'] },
-  tbsp: { kind: 'volume', baseAmount: 14.7868, system: 'us', names: ['tbsp', 'tablespoon', 'tablespoons', 'el'] },
+  tsp: { kind: 'volume', baseAmount: 4.92892, system: 'us', names: ['tsp', 'teaspoon', 'teaspoons', 'tl', 'cucchiaino', 'cucchiaini'] },
+  tbsp: { kind: 'volume', baseAmount: 14.7868, system: 'us', names: ['tbsp', 'tablespoon', 'tablespoons', 'el', 'cucchiaio', 'cucchiai'] },
   cup: { kind: 'volume', baseAmount: 236.588, system: 'us', names: ['cup', 'cups', 'tasse', 'tassen'] },
 }
 
@@ -27,6 +27,9 @@ const UNICODE_FRACTIONS: Record<string, number> = {
 
 const NUMBER = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:[.,]\d+)?`
 const LINE = new RegExp(`^\\s*(${NUMBER})(?:\\s*[-–]\\s*(${NUMBER}))?\\s*([A-Za-zÄÖÜäöü]+\\.?)?(.*)$`)
+
+// Italian and many other imports write the amount after the name: "Penne Rigate 320 g".
+const TRAILING_LINE = new RegExp(`^(.+?)\\s+(${NUMBER})(?:\\s*([A-Za-zÄÖÜäöü]+\\.?))?\\s*$`)
 
 export type ParsedIngredient = { low: number; high?: number; unit?: string; rest: string }
 
@@ -41,10 +44,19 @@ const parseNumber = (text: string): number => {
   return Number.parseFloat(trimmed.replace(',', '.'))
 }
 
-/** Splits "1 1/2 cups flour" into amount, known unit and the remaining words; undefined when no amount leads the line. */
+const parseTrailing = (line: string): ParsedIngredient | undefined => {
+  const match = line.match(TRAILING_LINE)
+  if (!match) return undefined
+  const [, name, amount, word] = match
+  const unit = word === undefined ? undefined : UNIT_BY_NAME.get(word.replace(/\.$/, '').toLowerCase())
+  // A trailing word that is no unit means the number is part of the name, such as "flour type 00 for pizza".
+  return word !== undefined && unit === undefined ? undefined : { low: parseNumber(amount), unit, rest: name.trim() }
+}
+
+/** Splits "1 1/2 cups flour" or "flour 1 1/2 cups" into amount, known unit and the remaining words; undefined when the line has no amount. */
 export const parseIngredient = (line: string): ParsedIngredient | undefined => {
   const match = line.match(LINE)
-  if (!match) return undefined
+  if (!match) return parseTrailing(line)
   const [, low, high, word = '', tail = ''] = match
   const unit = UNIT_BY_NAME.get(word.replace(/\.$/, '').toLowerCase())
   return {
@@ -122,7 +134,7 @@ const amountInSteps = (line: string, stepTexts: string[]): string | undefined =>
     .find((found) => found !== undefined)
 }
 
-const SEASONING = /\b(?:salt|pepper|peppercorn|spice|paprika|cumin|turmeric|cinnamon|nutmeg|clove|cardamom|coriander|saffron|curry powder|chili|chilli|herb|basil|parsley|cilantro|thyme|oregano|rosemary|mint|dill|chive|sage|bay|vanilla|oil|vinegar|sugar|honey|sauce|paste|stock|broth|bouillon|wine|water|garlic|ginger|lemon|lime|zest|yeast|baking|msg|dashi)/i
+const SEASONING = /\b(?:salt|pepper|peppercorn|spice|paprika|cumin|turmeric|cinnamon|nutmeg|clove|cardamom|coriander|saffron|curry powder|chili|chilli|herb|basil|parsley|cilantro|thyme|oregano|rosemary|mint|dill|chive|sage|bay|vanilla|oil|vinegar|sugar|honey|sauce|paste|stock|broth|bouillon|wine|water|garlic|ginger|lemon|lime|zest|yeast|baking|msg|dashi|sale|pepe|olio|basilico|aceto|zucchero|prezzemolo|aglio|q\.?\s?b)/i
 // Meat, fish and starches carry most of a dish's weight.
 const STAPLE = /\b(?:rice|potato|bean|lentil|chickpea|quinoa|oat|corn|noodle|pasta|bread|flour|couscous|udon|ramen|gnocchi|dumpling|spaetzle|spätzle)/i
 const HEAVY_WEIGHT = 3

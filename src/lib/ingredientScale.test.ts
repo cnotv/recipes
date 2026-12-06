@@ -20,6 +20,22 @@ describe('parseIngredient', () => {
   })
 })
 
+describe('parseIngredient with the amount last', () => {
+  it('finds the amount and unit after the name', () => {
+    expect(parseIngredient('Penne Rigate 320 g')).toEqual({ low: 320, high: undefined, unit: 'g', rest: 'Penne Rigate' })
+    expect(parseIngredient('Cipolle rosse 1')).toMatchObject({ low: 1, unit: undefined, rest: 'Cipolle rosse' })
+    expect(parseIngredient('Olio 2 cucchiai')).toMatchObject({ low: 2, unit: 'tbsp', rest: 'Olio' })
+  })
+
+  it('leaves a number inside the name alone', () => {
+    expect(parseIngredient('flour type 00 for pizza')).toBeUndefined()
+  })
+
+  it('scales it', () => {
+    expect(scaleIngredient('Penne Rigate 320 g', 2, 'original')).toBe('640 g Penne Rigate')
+  })
+})
+
 describe('formatAmount', () => {
   it('uses cooking fractions when asked and trimmed decimals otherwise', () => {
     expect(formatAmount(1.5, true)).toBe('1 1/2')
@@ -87,5 +103,10 @@ describe('resolveAmounts', () => {
       { line: 'fresh basil', estimated: false },
       { line: '100 g beef', estimated: true },
     ])
+  })
+
+  it('reads an amount written after the name and does not invent one', () => {
+    const lines = ['Polpa di pomodoro 400 ml', 'Cipolle rosse 1', 'Olio extravergine d\'oliva 2 cucchiai', 'Sale fino q.b.', 'Basilico q.b.']
+    expect(resolveAmounts(lines, [], 4).map((item) => item.estimated)).toEqual([false, false, false, false, false])
   })
 })
