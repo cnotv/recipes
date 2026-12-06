@@ -1,5 +1,6 @@
 import type { Diet } from '../../scripts/recipe-types'
 import type { RecipeMetadata } from '../composables/useRecipes'
+import { parseIngredient } from './ingredientScale'
 
 export type MinuteRange = [from: number, to: number]
 
@@ -59,3 +60,12 @@ export const activeFilterCount = (filters: RecipeFilters): number =>
   filters.difficulties.length +
   filters.diets.length +
   [filters.totalMinutes, filters.preparationMinutes, filters.cookingMinutes].filter((range) => range !== null).length
+
+const ingredientName = (line: string): string =>
+  (parseIngredient(line)?.rest ?? line).split(/[,(]/)[0].trim().toLowerCase()
+
+/** Every distinct ingredient across the recipes, named without amount, unit or note, for the filter's choices. */
+export const ingredientNames = (recipes: RecipeMetadata[]): string[] =>
+  [...new Set(recipes.flatMap((recipe) => recipe.ingredients.map(ingredientName)).filter(Boolean))].sort((first, second) =>
+    first.localeCompare(second),
+  )

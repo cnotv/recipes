@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilterCount, filterRecipes, NO_FILTERS, timeBounds } from './recipeFilters'
+import { activeFilterCount, filterRecipes, ingredientNames, NO_FILTERS, timeBounds } from './recipeFilters'
 import { buildMetadata } from '../views/__tests__/support'
 
 const curry = buildMetadata({
@@ -57,5 +57,14 @@ describe('activeFilterCount', () => {
   it('counts each chosen value and each time range', () => {
     expect(activeFilterCount(NO_FILTERS)).toBe(0)
     expect(activeFilterCount({ ...NO_FILTERS, cuisines: ['Thai', 'German'], diets: ['vegan'], totalMinutes: [0, 30] })).toBe(4)
+  })
+})
+
+describe('ingredientNames', () => {
+  it('lists each distinct ingredient once, without amounts, units or notes, sorted', () => {
+    const salad = buildMetadata({ slug: 'salad', title: 'Salad', ingredients: ['1 1/2 cups Tofu, cubed', '2 carrots (large)', 'salt'], diets: [] })
+    expect(ingredientNames([curry, stew, salad, mystery])).toEqual([
+      'beef', 'can coconut milk', 'carrots', 'curry paste', 'salt', 'tofu',
+    ])
   })
 })

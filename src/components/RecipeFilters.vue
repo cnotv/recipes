@@ -5,11 +5,10 @@ import UiButton from '../ui/UiButton.vue'
 import UiFilterButton from '../ui/UiFilterButton.vue'
 import UiMultiChips from '../ui/UiMultiChips.vue'
 import UiRangeSlider from '../ui/UiRangeSlider.vue'
-import UiTagsInput from '../ui/UiTagsInput.vue'
 import type { Diet } from '../../scripts/recipe-types'
 import type { RecipeMetadata } from '../composables/useRecipes'
 import { formatDuration } from '../lib/duration'
-import { activeFilterCount, NO_FILTERS, timeBounds } from '../lib/recipeFilters'
+import { activeFilterCount, ingredientNames, NO_FILTERS, timeBounds } from '../lib/recipeFilters'
 import type { MinuteRange, RecipeFilters } from '../lib/recipeFilters'
 
 const props = defineProps<{ recipes: RecipeMetadata[] }>()
@@ -41,6 +40,7 @@ const cuisineOptions = computed(() =>
     .sort((first, second) => first.localeCompare(second))
     .map((name) => ({ value: name, label: name })),
 )
+const ingredientOptions = computed(() => ingredientNames(props.recipes).map((name) => ({ value: name, label: name })))
 const difficultyOptions = computed(() =>
   DIFFICULTIES.map((value) => ({ value, label: t(`difficulty${value.charAt(0).toUpperCase()}${value.slice(1)}`) })),
 )
@@ -83,10 +83,10 @@ const activeCount = computed(() => activeFilterCount(filters.value))
       />
     </UiFilterButton>
     <UiFilterButton icon="bowl" :label="t('ingredientsFilter')" :count="filters.ingredients.length">
-      <UiTagsInput
+      <UiMultiChips
+        class="recipe-filters__ingredients"
         :label="t('ingredientsFilter')"
-        :placeholder="t('ingredientsFilterPlaceholder')"
-        :remove-label="t('removeFilter')"
+        :options="ingredientOptions"
         :model-value="filters.ingredients"
         @update:model-value="update('ingredients', $event)"
       />
@@ -116,5 +116,9 @@ const activeCount = computed(() => activeFilterCount(filters.value))
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+.recipe-filters__ingredients {
+  max-height: 16rem;
+  overflow-y: auto;
 }
 </style>
