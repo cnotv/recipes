@@ -26,6 +26,11 @@ vi.mock('../../composables/useRecipes', () => ({
   useRecipes: () => ({ loadRecipeIndex, loadRecipe: async () => undefined }),
 }))
 
+const openFilter = async (wrapper: Awaited<ReturnType<typeof mountHome>>['wrapper'], name: string) => {
+  await wrapper.findAll('.ui-filter-button').find((button) => button.text().startsWith(name))?.trigger('click')
+  await flushPromises()
+}
+
 const mountHome = async () => {
   const router = createTestRouter()
   await router.push('/')
@@ -85,6 +90,7 @@ describe('home view', () => {
     const { wrapper } = await mountHome()
     expect(wrapper.find('h1').text()).toBe('Recipes')
     const chip = (name: string) => wrapper.findAll('.ui-chips button').find((button) => button.text() === name)
+    await openFilter(wrapper, 'Cuisine')
     await chip('Thai')?.trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('Green curry')
@@ -107,6 +113,7 @@ describe('home view', () => {
     ])
     const { wrapper } = await mountHome()
     const chip = (name: string) => wrapper.findAll('.ui-chips button').find((button) => button.text() === name)
+    await openFilter(wrapper, 'Diet and intolerances')
     await chip('Vegan')?.trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('Green salad')

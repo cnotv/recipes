@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiButton from '../ui/UiButton.vue'
+import UiFilterButton from '../ui/UiFilterButton.vue'
 import UiMultiChips from '../ui/UiMultiChips.vue'
 import UiRangeSlider from '../ui/UiRangeSlider.vue'
 import UiTagsInput from '../ui/UiTagsInput.vue'
@@ -61,32 +62,27 @@ const chooseRange = (filter: (typeof TIME_FIELDS)[number]['filter'], range: Minu
   update(filter, range[0] === lowest && range[1] === highest ? null : range)
 }
 
+const timeCount = computed(() => TIME_FIELDS.filter(({ filter }) => filters.value[filter] !== null).length)
 const activeCount = computed(() => activeFilterCount(filters.value))
 </script>
 
 <template>
-  <details class="recipe-filters">
-    <summary class="recipe-filters__summary">
-      {{ t('filters') }}<span v-if="activeCount > 0" class="recipe-filters__count">{{ activeCount }}</span>
-    </summary>
-    <div class="recipe-filters__body">
-      <div class="recipe-filters__group">
-        <h2 class="recipe-filters__title">{{ t('cuisine') }}</h2>
-        <UiMultiChips :label="t('cuisine')" :options="cuisineOptions" :model-value="filters.cuisines" @update:model-value="update('cuisines', $event)" />
-      </div>
-      <div class="recipe-filters__group">
-        <h2 class="recipe-filters__title">{{ t('difficulty') }}</h2>
-        <UiMultiChips :label="t('difficulty')" :options="difficultyOptions" :model-value="filters.difficulties" @update:model-value="update('difficulties', $event)" />
-      </div>
-      <div class="recipe-filters__group">
-        <h2 class="recipe-filters__title">{{ t('dietFilter') }}</h2>
-        <UiMultiChips
-          :label="t('dietFilter')"
-          :options="dietOptions"
-          :model-value="filters.diets"
-          @update:model-value="update('diets', $event.filter((value): value is Diet => DIETS.some((diet) => diet.value === value)))"
-        />
-      </div>
+  <div class="recipe-filters" role="group" :aria-label="t('filters')">
+    <UiFilterButton :label="t('cuisine')" :count="filters.cuisines.length">
+      <UiMultiChips :label="t('cuisine')" :options="cuisineOptions" :model-value="filters.cuisines" @update:model-value="update('cuisines', $event)" />
+    </UiFilterButton>
+    <UiFilterButton :label="t('difficulty')" :count="filters.difficulties.length">
+      <UiMultiChips :label="t('difficulty')" :options="difficultyOptions" :model-value="filters.difficulties" @update:model-value="update('difficulties', $event)" />
+    </UiFilterButton>
+    <UiFilterButton :label="t('dietFilter')" :count="filters.diets.length">
+      <UiMultiChips
+        :label="t('dietFilter')"
+        :options="dietOptions"
+        :model-value="filters.diets"
+        @update:model-value="update('diets', $event.filter((value): value is Diet => DIETS.some((diet) => diet.value === value)))"
+      />
+    </UiFilterButton>
+    <UiFilterButton :label="t('ingredientsFilter')" :count="filters.ingredients.length">
       <UiTagsInput
         :label="t('ingredientsFilter')"
         :placeholder="t('ingredientsFilterPlaceholder')"
@@ -94,72 +90,31 @@ const activeCount = computed(() => activeFilterCount(filters.value))
         :model-value="filters.ingredients"
         @update:model-value="update('ingredients', $event)"
       />
-      <div class="recipe-filters__times">
-        <UiRangeSlider
-          v-for="field in TIME_FIELDS"
-          :key="field.filter"
-          :label="t(field.label)"
-          :from-label="t('rangeFrom')"
-          :to-label="t('rangeTo')"
-          :value-text="rangeText(field.filter)"
-          :min="bounds[field.filter][0]"
-          :max="bounds[field.filter][1]"
-          :step="TIME_STEP_MINUTES"
-          :model-value="rangeOf(field.filter)"
-          @update:model-value="chooseRange(field.filter, $event)"
-        />
-      </div>
-      <UiButton v-if="activeCount > 0" variant="ghost" size="sm" @click="filters = { ...NO_FILTERS }">{{ t('clearFilters') }}</UiButton>
-    </div>
-  </details>
+    </UiFilterButton>
+    <UiFilterButton :label="t('timeFilter')" :count="timeCount">
+      <UiRangeSlider
+        v-for="field in TIME_FIELDS"
+        :key="field.filter"
+        :label="t(field.label)"
+        :from-label="t('rangeFrom')"
+        :to-label="t('rangeTo')"
+        :value-text="rangeText(field.filter)"
+        :min="bounds[field.filter][0]"
+        :max="bounds[field.filter][1]"
+        :step="TIME_STEP_MINUTES"
+        :model-value="rangeOf(field.filter)"
+        @update:model-value="chooseRange(field.filter, $event)"
+      />
+    </UiFilterButton>
+    <UiButton v-if="activeCount > 0" variant="ghost" size="sm" @click="filters = { ...NO_FILTERS }">{{ t('clearFilters') }}</UiButton>
+  </div>
 </template>
 
 <style>
-.recipe-filters__summary {
-  display: inline-flex;
+.recipe-filters {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--size-control-md);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-full);
-  background: var(--color-bg-subtle);
-  font: 600 var(--font-size-sm) / 1 var(--font-family-body);
-  cursor: pointer;
-}
-
-.recipe-filters__summary:focus-visible {
-  outline: var(--size-border-strong) solid var(--color-border-focus);
-  outline-offset: 2px;
-}
-
-.recipe-filters__count {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-bg-brand);
-  color: var(--color-text-on-brand);
-  font-size: var(--font-size-xs);
-}
-
-.recipe-filters__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
-}
-
-.recipe-filters__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.recipe-filters__title {
-  font: 600 var(--font-size-sm) / var(--font-line-snug) var(--font-family-body);
-}
-
-.recipe-filters__times {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-5);
 }
 </style>

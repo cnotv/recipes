@@ -51,6 +51,7 @@ export interface UITranslations {
   unitUs: string
   resetAmounts: string
   noFilterMatch: string
+  timeFilter: string
   amountEstimated: string
   close: string
   zoomImage: string
@@ -211,6 +212,7 @@ const messages = {
     unitUs: 'US',
     resetAmounts: 'Back to original amounts',
     noFilterMatch: 'No recipe matches these filters',
+    timeFilter: 'Time',
     amountEstimated: 'estimated',
     close: 'Close',
     zoomImage: 'Enlarge picture',
@@ -370,6 +372,7 @@ const messages = {
     unitUs: 'US',
     resetAmounts: 'Zurück zu den Originalmengen',
     noFilterMatch: 'Kein Rezept passt zu diesen Filtern',
+    timeFilter: 'Zeit',
     amountEstimated: 'geschätzt',
     close: 'Schließen',
     zoomImage: 'Bild vergrößern',
@@ -529,6 +532,7 @@ const messages = {
     unitUs: '米国式',
     resetAmounts: '元の量に戻す',
     noFilterMatch: '条件に合うレシピはありません',
+    timeFilter: '時間',
     amountEstimated: '推定',
     close: '閉じる',
     zoomImage: '画像を拡大',
@@ -688,6 +692,7 @@ const messages = {
     unitUs: 'สหรัฐ',
     resetAmounts: 'กลับไปใช้ปริมาณเดิม',
     noFilterMatch: 'ไม่มีสูตรที่ตรงกับตัวกรองนี้',
+    timeFilter: 'เวลา',
     amountEstimated: 'โดยประมาณ',
     close: 'ปิด',
     zoomImage: 'ขยายรูปภาพ',
@@ -847,6 +852,7 @@ const messages = {
     unitUs: 'USA',
     resetAmounts: 'Torna alle quantità originali',
     noFilterMatch: 'Nessuna ricetta corrisponde a questi filtri',
+    timeFilter: 'Tempo',
     amountEstimated: 'stimato',
     close: 'Chiudi',
     zoomImage: 'Ingrandisci l\'immagine',
