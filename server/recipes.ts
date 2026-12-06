@@ -253,6 +253,10 @@ export const recipeSlugExists = (database: DatabaseSync, slug: string): boolean 
   database.prepare('SELECT 1 FROM recipes WHERE slug = ?').get(slug) !== undefined
 
 /** Every source link in the collection, whatever the recipe's status, for the duplicate check. */
+/** Removes the recipes filed under these links; their translations go with them. */
+export const deleteRecipesBySourceUrls = (database: DatabaseSync, sourceUrls: string[]): void =>
+  sourceUrls.forEach((sourceUrl) => database.prepare('DELETE FROM recipes WHERE source_url = ?').run(sourceUrl))
+
 export const listSourceUrls = (database: DatabaseSync): string[] =>
   z
     .array(z.object({ source_url: z.string() }))

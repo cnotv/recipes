@@ -7,7 +7,7 @@ import { normalizeUrl } from './import-recipe.ts'
 import { createRateLimiter } from './rate-limit.ts'
 import { listSourceUrls } from './recipes.ts'
 import { assertPublicUrl } from './safe-fetch.ts'
-import { findSubmission, findSubmissionByUrl, queueSubmission, resumeUnfinishedSubmissions } from './submissions.ts'
+import { findSubmission, findSubmissionByUrl, queueSubmission, resumeUnfinishedSubmissions, UNFINISHED } from './submissions.ts'
 import type { SubmissionContext, SubmissionServices } from './submission-types.ts'
 import type { ServerConfig } from './types.ts'
 import { userMessage } from './user-error.ts'
@@ -42,16 +42,19 @@ const publicView = (row: { id: string; status: string; reason: string | null }) 
 const alreadyInCollection = (database: DatabaseSync, normalizedUrl: string): boolean =>
   listSourceUrls(database).some((sourceUrl) => URL.canParse(sourceUrl) && normalizeUrl(sourceUrl) === normalizedUrl)
 
-/** Checks a link before it is queued: public, and neither waiting, decided nor already a recipe. */
+/** Checks a link before it is queued: public, and neither waiting, decided nor already a recipe, unless `replace` allows a decided one. */
 export const checkNewLink = async (
   { database, services }: SubmissionContext,
   link: string,
+  replace = false,
 ): Promise<{ url: string; normalizedUrl: string } | { error: string; status?: string; code: 400 | 409 }> => {
   const checked = await assertPublicUrl(link, services.lookup).catch((error: unknown) => error)
   if (!(checked instanceof URL)) return { error: userMessage(checked, 'That link cannot be imported'), code: 400 }
   const normalizedUrl = normalizeUrl(checked.href)
   const existing = findSubmissionByUrl(database, normalizedUrl)
-  if ((existing !== undefined && existing.status !== 'failed') || alreadyInCollection(database, normalizedUrl)) {
+  const unfinished = existing !== undefined && UNFINISHED.includes(existing.status)
+  const taken = (existing !== undefined && existing.status !== 'failed') || alreadyInCollection(database, normalizedUrl)
+  if (unfinished || (taken && !replace)) {
     return { error: 'This link was already submitted', ...(existing ? { status: existing.status } : {}), code: 409 }
   }
   return { url: checked.href, normalizedUrl }

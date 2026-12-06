@@ -66,6 +66,9 @@ RECIPES_SERVER_URL=https://your-domain pnpm add-recipe 'https://www.justonecookb
 Put `RECIPES_ADMIN_TOKEN` (and, if you like, `RECIPES_SERVER_URL`, default `http://localhost:4330`) in the untracked `.env`.
 The page and its cover picture are fetched locally; translation runs on the server.
 
+To import a link that is already in the collection again, for example after an importer fix, add `--replace`. The old copy is
+removed only when the new one is ready, and the new one waits for approval again.
+
 ## Legal pages and pictures
 
 `/impressum` and `/datenschutz` print the data in `src/legal/operator.ts`; no page links to them. Every value there is a bracketed placeholder until the

@@ -1,6 +1,6 @@
 import type { ImageFetcher, PageFetcher, SubmissionStatus } from './submission-types.ts'
 
-export type LocalImport = { url: string; server: string; token: string }
+export type LocalImport = { url: string; server: string; token: string; replace?: boolean }
 
 export type LocalImportServices = {
   fetchPage: PageFetcher

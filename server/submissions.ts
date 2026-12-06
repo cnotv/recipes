@@ -1,17 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
-import { detectSourceLanguage, extractJsonLdRecipe, htmlToText } from './import-recipe.ts'
+import { detectSourceLanguage, extractJsonLdRecipe, htmlToText, normalizeUrl } from './import-recipe.ts'
 import { extractMarkedSteps } from './marked-steps.ts'
 import { extractRecipeWithModel, translateRecipe } from './model-recipe.ts'
 import { localizeStoredRecipe } from './media.ts'
-import { findRecipeById, insertRecipeReturningId, recipeSlugExists, setRecipeStatus } from './recipes.ts'
+import { deleteRecipesBySourceUrls, findRecipeById, insertRecipeReturningId, listSourceUrls, recipeSlugExists, setRecipeStatus } from './recipes.ts'
 import type { FetchedPage, ImportedRecipe, SourceLanguage, SubmissionContext, SubmissionRow, SubmissionStatus } from './submission-types.ts'
 import type { StoredRecipe, StoredTranslation } from './types.ts'
 import { userError, userMessage } from './user-error.ts'
 
 const MODEL_PAGE_TEXT_LIMIT = 30_000
-const UNFINISHED: SubmissionStatus[] = ['queued', 'importing', 'translating']
+export const UNFINISHED: SubmissionStatus[] = ['queued', 'importing', 'translating']
 
 const statusSchema = z.enum(['queued', 'importing', 'translating', 'pending', 'published', 'rejected', 'failed'])
 
@@ -148,6 +148,11 @@ const importSubmission = async (context: SubmissionContext, row: SubmissionRow, 
     createdAt: context.services.now().toISOString(),
     languages,
   }
+  // An admin re-import of a link already in the collection: the old copy goes only now that the new one is ready.
+  deleteRecipesBySourceUrls(
+    context.database,
+    listSourceUrls(context.database).filter((sourceUrl) => URL.canParse(sourceUrl) && normalizeUrl(sourceUrl) === row.normalizedUrl),
+  )
   const recipeId = insertRecipeReturningId(context.database, recipe)
   updateSubmission(context, row.id, { status: 'pending', translated: translations !== undefined, recipeId })
 }
