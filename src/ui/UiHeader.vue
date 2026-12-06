@@ -59,6 +59,21 @@ defineProps<{ brand?: string; searching?: boolean }>()
   background: var(--color-bg-subtle);
 }
 
+/* The brand, the nav and three actions must fit one line on a phone. */
+@media (max-width: 40rem) {
+  .ui-header {
+    gap: var(--space-2);
+  }
+
+  .ui-header__actions {
+    gap: 0;
+  }
+
+  .ui-header__actions .ui-field__control {
+    padding: 0 var(--space-2);
+  }
+}
+
 .ui-header__search {
   display: flex;
   flex: 1;
