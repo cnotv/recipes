@@ -40,15 +40,23 @@ defineProps<{ brand?: string; searching?: boolean }>()
 
 .ui-header__actions {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
   margin-left: auto;
 }
 
+/* Same height as the icon buttons beside it, and no frame: the chevron already says it opens. */
 .ui-header__actions .ui-field__control {
-  min-height: var(--size-control-sm);
-  border-color: var(--color-border-default);
+  min-height: var(--size-control-md);
+  border-color: transparent;
   border-radius: var(--radius-full);
+  background: transparent;
   font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.ui-header__actions .ui-field__control:hover {
+  background: var(--color-bg-subtle);
 }
 
 .ui-header__search {
