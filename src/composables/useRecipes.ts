@@ -40,20 +40,20 @@ const fetchJson = async <Body>(path: string): Promise<Body> => {
 // Chosen once at build time: the API, or the JSON files of the Netlify preview build.
 const useStaticSource = import.meta.env.VITE_DATA_SOURCE === 'static'
 
-const fetchRecipePage = async (page: number): Promise<RecipePage> =>
+const fetchRecipePage = async (page: number, search: string): Promise<RecipePage> =>
   useStaticSource
-    ? listStaticRecipes(await loadStaticIndex(), { page, pageSize: PAGE_SIZE })
-    : fetchJson<RecipePage>(`/api/recipes?pageSize=${PAGE_SIZE}&page=${page}`)
+    ? listStaticRecipes(await loadStaticIndex(), { page, pageSize: PAGE_SIZE, ...(search === '' ? {} : { q: search }) })
+    : fetchJson<RecipePage>(`/api/recipes?${new URLSearchParams({ pageSize: String(PAGE_SIZE), page: String(page), ...(search === '' ? {} : { q: search }) })}`)
 
-const fetchRecipePages = async (page: number): Promise<RecipeMetadata[]> => {
-  const { items, total } = await fetchRecipePage(page)
-  return page * PAGE_SIZE >= total ? items : [...items, ...(await fetchRecipePages(page + 1))]
+const fetchRecipePages = async (page: number, search: string): Promise<RecipeMetadata[]> => {
+  const { items, total } = await fetchRecipePage(page, search)
+  return page * PAGE_SIZE >= total ? items : [...items, ...(await fetchRecipePages(page + 1, search))]
 }
 
 /** Recipes come from the server's SQLite database through `/api`. */
 export function useRecipes() {
-  /** Every published recipe, page after page. */
-  const loadRecipeIndex = (): Promise<RecipeMetadata[]> => fetchRecipePages(1)
+  /** Every published recipe, or those whose title or ingredients contain `search`, page after page. */
+  const loadRecipeIndex = (search = ''): Promise<RecipeMetadata[]> => fetchRecipePages(1, search.trim())
 
   /** One recipe with all its translations, or undefined when the slug is unknown. */
   const loadRecipe = async (slug: string): Promise<Recipe | undefined> => {

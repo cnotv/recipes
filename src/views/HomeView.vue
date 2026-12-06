@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import RecipeSkeleton from '../components/RecipeSkeleton.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
+import UiInput from '../ui/UiInput.vue'
 import UiRecipeCard from '../ui/UiRecipeCard.vue'
 import UiToast from '../ui/UiToast.vue'
 import { useCuisinePreference } from '../composables/useCuisinePreference'
@@ -18,6 +19,7 @@ import type { SupportedLanguage } from '../types/Recipe'
 // A toggle cannot hold an empty value, so "all cuisines" travels under this key.
 const ALL_CUISINES = 'all'
 const recipesPerPage = 12
+const SEARCH_DELAY_MS = 250
 
 const cuisineOf = (recipe: RecipeMetadata) => recipe.cuisine || 'Unknown'
 
@@ -31,6 +33,7 @@ const { loadRecipeIndex } = useRecipes()
 const showLanguageDetectionInfo = ref(false)
 const recipeMetadata = ref<RecipeMetadata[]>([])
 const loading = ref(true)
+const searchText = ref('')
 const error = ref('')
 const currentDisplayCount = ref(recipesPerPage)
 const isLoadingMore = ref(false)
@@ -78,7 +81,7 @@ const loadRecipes = async () => {
   try {
     loading.value = true
     error.value = ''
-    recipeMetadata.value = await loadRecipeIndex()
+    recipeMetadata.value = await loadRecipeIndex(searchText.value)
   } catch (caught) {
     error.value = caught instanceof Error ? caught.message : t('error')
     console.error('Error loading recipes:', caught)
@@ -100,12 +103,23 @@ onMounted(async () => {
 
 watch([currentLanguage, selectedCuisine], resetDisplayedRecipes)
 
+// The server matches title and every ingredient, so typing reloads the list after a pause.
+// ponytail: out of order replies are not guarded; add a request counter if the API gets slow.
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+watch(searchText, () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(loadRecipes, SEARCH_DELAY_MS)
+})
+onBeforeUnmount(() => clearTimeout(searchTimer))
+
 watch(currentLanguage, (language) => router.replace({ ...route, query: { ...route.query, lang: language } }), { flush: 'post' })
 </script>
 
 <template>
   <div class="page">
     <h1 class="page-title">{{ t('recipes') }}</h1>
+
+    <UiInput v-model="searchText" type="search" :label="t('searchLabel')" :placeholder="t('searchPlaceholder')" />
 
     <UiChoiceChips
       v-if="!loading && !error"
@@ -137,7 +151,7 @@ watch(currentLanguage, (language) => router.replace({ ...route, query: { ...rout
       v-else-if="filteredRecipes.length === 0"
       :heading-level="2"
       icon="search"
-      :title="t('noRecipes')"
+      :title="searchText.trim() === '' ? t('noRecipes') : t('noSearchResults')"
       :description="t('noRecipesAvailable', { language: getLanguageName(currentLanguage) })"
     />
 

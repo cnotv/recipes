@@ -14,8 +14,10 @@ const recipes = [
   ),
 ]
 
+const loadRecipeIndex = vi.hoisted(() => vi.fn())
+
 vi.mock('../../composables/useRecipes', () => ({
-  useRecipes: () => ({ loadRecipeIndex: async () => recipes, loadRecipe: async () => undefined }),
+  useRecipes: () => ({ loadRecipeIndex, loadRecipe: async () => undefined }),
 }))
 
 const mountHome = async () => {
@@ -28,6 +30,9 @@ const mountHome = async () => {
 
 describe('home view', () => {
   beforeEach(() => {
+    loadRecipeIndex.mockImplementation(async (search = '') =>
+      recipes.filter((recipe) => recipe.title.toLowerCase().includes(search.toLowerCase())),
+    )
     localStorage.clear()
     useCuisinePreference().setCuisine('')
     useLanguagePreference().setLanguage('en')
@@ -41,6 +46,25 @@ describe('home view', () => {
     expect(wrapper.text()).toContain('Green curry')
     expect(wrapper.text()).not.toContain('Pasta number 13')
     expect(wrapper.text()).not.toContain('Sushi rolls')
+  })
+
+  it('asks for matching recipes after typing in the search box and shows them', async () => {
+    vi.useFakeTimers()
+    const { wrapper } = await mountHome()
+    await wrapper.find('input[type="search"]').setValue('sushi')
+    await vi.advanceTimersByTimeAsync(300)
+    await flushPromises()
+    expect(loadRecipeIndex).toHaveBeenLastCalledWith('sushi')
+    expect(wrapper.text()).not.toContain('Pasta number 0')
+  })
+
+  it('says nothing matched when the search finds no recipe', async () => {
+    vi.useFakeTimers()
+    const { wrapper } = await mountHome()
+    await wrapper.find('input[type="search"]').setValue('zzz')
+    await vi.advanceTimersByTimeAsync(300)
+    await flushPromises()
+    expect(wrapper.text()).toContain('No recipes match your search')
   })
 
   it('narrows the list to the preferred cuisine', async () => {
