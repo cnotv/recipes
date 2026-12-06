@@ -31,8 +31,6 @@ export interface UITranslations {
   offlineBanner: string
   updateAvailable: string
   update: string
-  installPrompt: string
-  install: string
   recipeNotFound: string
   
   // Filters
@@ -151,8 +149,6 @@ const messages = {
     offlineBanner: 'You\'re offline, showing saved content',
     updateAvailable: 'A new version is available',
     update: 'Update',
-    installPrompt: 'Install Recipe Collection as an app',
-    install: 'Install',
     recipeNotFound: 'Recipe not found',
     
     // Filters
@@ -270,8 +266,6 @@ const messages = {
     offlineBanner: 'Du bist offline, gespeicherte Inhalte werden gezeigt',
     updateAvailable: 'Eine neue Version ist verfügbar',
     update: 'Aktualisieren',
-    installPrompt: 'Rezeptsammlung als App installieren',
-    install: 'Installieren',
     recipeNotFound: 'Rezept nicht gefunden',
     
     // Filters
@@ -389,8 +383,6 @@ const messages = {
     offlineBanner: 'オフラインです。保存済みの内容を表示しています',
     updateAvailable: '新しいバージョンがあります',
     update: '更新',
-    installPrompt: 'レシピ集をアプリとしてインストール',
-    install: 'インストール',
     recipeNotFound: 'レシピが見つかりません',
     
     // Filters
@@ -508,8 +500,6 @@ const messages = {
     offlineBanner: 'คุณออฟไลน์อยู่ กำลังแสดงเนื้อหาที่บันทึกไว้',
     updateAvailable: 'มีเวอร์ชันใหม่',
     update: 'อัปเดต',
-    installPrompt: 'ติดตั้งคอลเลกชันสูตรอาหารเป็นแอป',
-    install: 'ติดตั้ง',
     recipeNotFound: 'ไม่พบสูตรอาหาร',
     
     // Filters
