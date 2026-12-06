@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n'
 import UiButton from '../ui/UiButton.vue'
 import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiInput from '../ui/UiInput.vue'
-import { scaleIngredient } from '../lib/ingredientScale'
+import { resolveAmounts, scaleIngredient } from '../lib/ingredientScale'
 import type { UnitSystem } from '../lib/ingredientScale'
 
-defineProps<{ ingredients: string[] }>()
+const props = defineProps<{ ingredients: string[]; stepTexts: string[] }>()
 const { t } = useI18n()
 
 // ponytail: recipes carry no yield, so the amounts are read as written for this many people;
@@ -24,6 +24,8 @@ const servings = computed(() => {
 })
 const factor = computed(() => servings.value / ORIGINAL_SERVINGS)
 const isOriginal = computed(() => factor.value === 1 && unitSystem.value === 'original')
+
+const resolved = computed(() => resolveAmounts(props.ingredients, props.stepTexts, ORIGINAL_SERVINGS))
 
 const unitOptions = computed(() => [
   { value: 'original', label: t('unitOriginal') },
@@ -47,7 +49,9 @@ const reset = () => {
     <UiButton v-if="!isOriginal" variant="ghost" size="sm" @click="reset">{{ t('resetAmounts') }}</UiButton>
   </div>
   <ul class="ingredient-list">
-    <li v-for="(ingredient, index) in ingredients" :key="index">{{ scaleIngredient(ingredient, factor, unitSystem) }}</li>
+    <li v-for="(ingredient, index) in resolved" :key="index">
+      {{ scaleIngredient(ingredient.line, factor, unitSystem) }}<span v-if="ingredient.estimated" class="ingredient-estimate"> ({{ t('amountEstimated') }})</span>
+    </li>
   </ul>
 </template>
 
@@ -57,5 +61,9 @@ const reset = () => {
   flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+.ingredient-estimate {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 </style>

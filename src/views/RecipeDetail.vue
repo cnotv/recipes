@@ -123,7 +123,7 @@ watch(() => route.params.slug, (slug) => slug && loadRecipe(), { immediate: true
       <div class="recipe-sections">
         <section class="recipe-panel recipe-panel--ingredients">
           <h2 class="section-title">{{ t('ingredients') }}</h2>
-          <IngredientList :ingredients="recipeData.ingredients" />
+          <IngredientList :ingredients="recipeData.ingredients" :step-texts="recipeData.steps.map((step) => step.content)" />
         </section>
 
         <section class="recipe-panel">

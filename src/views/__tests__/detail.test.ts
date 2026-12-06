@@ -11,7 +11,7 @@ const recipe: Recipe = {
   url: 'https://example.com/curry',
   cuisine: 'Thai',
   languages: {
-    en: { title: 'Green curry', ingredients: ['1 cup coconut milk', '200 g tofu', 'basil'], steps: [{ image: '', content: 'Simmer it' }, { image: '', content: 'Serve it' }] },
+    en: { title: 'Green curry', ingredients: ['1 cup coconut milk', '200 g tofu', '400 g basil (estimated)'], steps: [{ image: '', content: 'Simmer it' }, { image: '', content: 'Serve it' }] },
     de: { title: 'Gruenes Curry', ingredients: ['Kokosmilch'], steps: [{ image: '', content: 'Koecheln' }] },
   },
 }
@@ -48,13 +48,13 @@ describe('recipe detail view', () => {
   it('keeps the original amounts until the reader scales or converts them', async () => {
     const { wrapper } = await mountDetail('/recipe/curry')
     const items = () => wrapper.findAll('.ingredient-list li').map((item) => item.text())
-    expect(items()).toEqual(['1 cup coconut milk', '200 g tofu', 'basil'])
+    expect(items()).toEqual(['1 cup coconut milk', '200 g tofu', '400 g basil (estimated)'])
     await wrapper.find('.ingredient-scale input').setValue('8')
-    expect(items()).toEqual(['2 cups coconut milk', '400 g tofu', 'basil'])
+    expect(items()).toEqual(['2 cups coconut milk', '400 g tofu', '800 g basil (estimated)'])
     await wrapper.findAll('.ingredient-scale button').find((button) => button.text() === 'US')?.trigger('click')
-    expect(items()).toEqual(['2 cups coconut milk', '14.11 oz tofu', 'basil'])
+    expect(items()).toEqual(['2 cups coconut milk', '14.11 oz tofu', '1.76 lb basil (estimated)'])
     await wrapper.findAll('.ingredient-scale button').find((button) => button.text() === 'Back to original amounts')?.trigger('click')
-    expect(items()).toEqual(['1 cup coconut milk', '200 g tofu', 'basil'])
+    expect(items()).toEqual(['1 cup coconut milk', '200 g tofu', '400 g basil (estimated)'])
   })
 
   it('takes the language from the address', async () => {

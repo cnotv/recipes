@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, parseIngredient, scaleIngredient } from './ingredientScale'
+import { formatAmount, parseIngredient, resolveAmounts, scaleIngredient } from './ingredientScale'
 
 describe('parseIngredient', () => {
   it('reads whole numbers, fractions, mixed numbers and ranges', () => {
@@ -59,5 +59,22 @@ describe('scaleIngredient', () => {
 
   it('does not convert a unit already in the chosen system', () => {
     expect(scaleIngredient('200 g flour', 1, 'metric')).toBe('200 g flour')
+  })
+})
+
+describe('resolveAmounts', () => {
+  it('keeps lines that already have an amount', () => {
+    expect(resolveAmounts(['200 g flour'], [], 4)).toEqual([{ line: '200 g flour', estimated: false }])
+  })
+
+  it('takes the amount from the steps when they name one', () => {
+    const [salt] = resolveAmounts(['salt'], ['Season the stew with 2 tsp of salt and stir.'], 4)
+    expect(salt).toEqual({ line: '2 tsp salt', estimated: true })
+  })
+
+  it('shares 100 g per person across the lines the steps do not cover', () => {
+    const result = resolveAmounts(['200 g flour', 'basil', 'pepper'], ['Cook.'], 4)
+    expect(result.map((item) => item.line)).toEqual(['200 g flour', '200 g basil', '200 g pepper'])
+    expect(resolveAmounts(['basil'], [], 1)[0].line).toBe('100 g basil')
   })
 })

@@ -51,6 +51,7 @@ export interface UITranslations {
   unitUs: string
   resetAmounts: string
   noFilterMatch: string
+  amountEstimated: string
   close: string
   zoomImage: string
   retry: string
@@ -210,6 +211,7 @@ const messages = {
     unitUs: 'US',
     resetAmounts: 'Back to original amounts',
     noFilterMatch: 'No recipe matches these filters',
+    amountEstimated: 'estimated',
     close: 'Close',
     zoomImage: 'Enlarge picture',
     retry: 'Try again',
@@ -368,6 +370,7 @@ const messages = {
     unitUs: 'US',
     resetAmounts: 'Zurück zu den Originalmengen',
     noFilterMatch: 'Kein Rezept passt zu diesen Filtern',
+    amountEstimated: 'geschätzt',
     close: 'Schließen',
     zoomImage: 'Bild vergrößern',
     retry: 'Erneut versuchen',
@@ -526,6 +529,7 @@ const messages = {
     unitUs: '米国式',
     resetAmounts: '元の量に戻す',
     noFilterMatch: '条件に合うレシピはありません',
+    amountEstimated: '推定',
     close: '閉じる',
     zoomImage: '画像を拡大',
     retry: '再試行',
@@ -684,6 +688,7 @@ const messages = {
     unitUs: 'สหรัฐ',
     resetAmounts: 'กลับไปใช้ปริมาณเดิม',
     noFilterMatch: 'ไม่มีสูตรที่ตรงกับตัวกรองนี้',
+    amountEstimated: 'โดยประมาณ',
     close: 'ปิด',
     zoomImage: 'ขยายรูปภาพ',
     retry: 'ลองอีกครั้ง',
@@ -842,6 +847,7 @@ const messages = {
     unitUs: 'USA',
     resetAmounts: 'Torna alle quantità originali',
     noFilterMatch: 'Nessuna ricetta corrisponde a questi filtri',
+    amountEstimated: 'stimato',
     close: 'Chiudi',
     zoomImage: 'Ingrandisci l\'immagine',
     retry: 'Riprova',

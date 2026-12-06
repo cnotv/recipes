@@ -99,3 +99,39 @@ export const scaleIngredient = (line: string, factor: number, system: UnitSystem
   const unitText = low.unit === 'cup' && low.amount > 1.04 ? 'cups' : (low.unit ?? '')
   return [amountText, unitText, parsed.rest].filter(Boolean).join(' ')
 }
+
+export type ResolvedIngredient = { line: string; estimated: boolean }
+
+const GRAMS_PER_PERSON = 100
+const MIN_KEYWORD_LENGTH = 4
+const NON_NAME_WORDS = new Set(['taste', 'fresh', 'freshly', 'chopped', 'finely', 'ground', 'pinch', 'dash', 'optional', 'sliced', 'minced', 'extra', 'large', 'small', 'with', 'for', 'and', 'the'])
+
+const nameWords = (line: string): string[] =>
+  (line.toLowerCase().match(/[a-zäöüß]+/g) ?? []).filter((word) => word.length >= MIN_KEYWORD_LENGTH && !NON_NAME_WORDS.has(word))
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** An amount with a known unit written in the steps just before one of the ingredient's words, such as "add 2 tbsp of the soy sauce". */
+const amountInSteps = (line: string, stepTexts: string[]): string | undefined => {
+  const text = stepTexts.join(' ')
+  return nameWords(line)
+    .map((word) => text.match(new RegExp(`(${NUMBER})\\s*([A-Za-z]+\\.?)\\s+(?:of\\s+)?(?:(?:the|your|fresh|chopped|ground)\\s+)?(?:[\\w-]+\\s+){0,1}?${escapeRegExp(word)}`, 'i')))
+    .map((match) => (match && UNIT_BY_NAME.has(match[2].replace(/\.$/, '').toLowerCase()) ? `${match[1].trim()} ${match[2]}` : undefined))
+    .find((found) => found !== undefined)
+}
+
+/**
+ * Gives every line without an amount one: first the amount the steps mention, otherwise an equal share of
+ * 100 g per person for the lines that are still without one.
+ */
+export const resolveAmounts = (ingredients: string[], stepTexts: string[], servings: number): ResolvedIngredient[] => {
+  const withoutAmount = ingredients.filter((line) => parseIngredient(line) === undefined)
+  const fromSteps = new Map(withoutAmount.map((line) => [line, amountInSteps(line, stepTexts)] as const))
+  const unresolvedCount = withoutAmount.filter((line) => fromSteps.get(line) === undefined).length
+  const shareInGrams = Math.max(1, Math.round((GRAMS_PER_PERSON * servings) / Math.max(1, unresolvedCount)))
+  return ingredients.map((line) => {
+    if (parseIngredient(line) !== undefined) return { line, estimated: false }
+    const found = fromSteps.get(line)
+    return { line: `${found ?? `${shareInGrams} g`} ${line}`, estimated: true }
+  })
+}
