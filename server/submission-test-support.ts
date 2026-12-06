@@ -27,7 +27,7 @@ export const recipePage = (title = 'Tomato Soup', extra = ''): string =>
 
 const translations = (ingredients: number, steps: number) =>
   Object.fromEntries(
-    ['en', 'de', 'jp', 'th'].map((language) => [
+    ['en', 'de', 'jp', 'th', 'it'].map((language) => [
       language,
       {
         title: `${language} title`,

@@ -26,4 +26,4 @@ export interface Recipe {
   };
 }
 
-export type SupportedLanguage = 'en' | 'de' | 'jp' | 'th';
+export type SupportedLanguage = 'en' | 'de' | 'jp' | 'th' | 'it';

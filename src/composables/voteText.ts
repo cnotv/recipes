@@ -202,7 +202,57 @@ const thai: Record<VoteTextKey, string> = {
   loading: 'กำลังโหลดการโหวต...',
 }
 
-const dictionaries: Record<string, Record<VoteTextKey, string>> = { en: english, de: german, jp: japanese, th: thai }
+const italian: Record<VoteTextKey, string> = {
+  startTitle: 'Avvia una votazione di ricette',
+  startIntro: 'Scegli le ricette, condividi il link e guarda arrivare i voti.',
+  nameLabel: 'Nome della votazione',
+  endLabel: 'Termina il',
+  cuisineLabel: 'Cucina',
+  allCuisines: 'Tutte le cucine',
+  selectAll: 'Seleziona tutte le visibili',
+  clearSelection: 'Cancella la selezione',
+  selectedCount: '{n} selezionate',
+  recipesHeading: 'Ricette',
+  createButton: 'Crea la votazione',
+  loadingRecipes: 'Caricamento delle ricette...',
+  noRecipes: 'Nessuna ricetta per questa cucina.',
+  createFailed: 'Non è stato possibile creare la votazione. Controlla i campi e riprova.',
+  staticTitle: 'Per votare serve il server',
+  staticText: 'Questa anteprima non ha un server, quindi le votazioni condivise non sono disponibili qui.',
+  notFoundTitle: 'Votazione non trovata',
+  notFoundText: 'Il link potrebbe essere sbagliato, oppure la votazione è finita da tempo.',
+  startOwn: 'Avvia una nuova votazione',
+  statusOpen: 'Aperta',
+  statusClosed: 'Chiusa',
+  statusExpired: 'Terminata',
+  endsAt: 'Termina {time}',
+  copyLink: 'Copia il link',
+  share: 'Condividi',
+  linkCopied: 'Link copiato',
+  linkCopiedText: 'Invialo alle persone che devono votare.',
+  joinTitle: 'Partecipa a questa votazione',
+  yourName: 'Il tuo nome',
+  joinButton: 'Partecipa',
+  vote: 'Vota',
+  yourVote: 'Il tuo voto',
+  votesCount: '{n} voti',
+  totalVotes: '{n} voti in totale',
+  participants: 'Partecipanti',
+  noParticipants: 'Non ha ancora partecipato nessuno.',
+  voted: 'Ha votato',
+  notVoted: 'Non ha ancora votato',
+  closeVote: 'Chiudi la votazione',
+  closeTitle: 'Chiudere questa votazione?',
+  closeText: 'Dopo di questo nessuno potrà votare e il vincitore viene mostrato subito.',
+  cancel: 'Annulla',
+  closeLabel: 'Chiudi',
+  winner: 'Vincitrice',
+  minutes: 'min',
+  actionFailed: 'Non ha funzionato. Riprova.',
+  loading: 'Caricamento della votazione...',
+}
+
+const dictionaries: Record<string, Record<VoteTextKey, string>> = { en: english, de: german, jp: japanese, th: thai, it: italian }
 
 /** The vote screens' text in the language the rest of the site is showing; `{n}` and `{time}` are filled in. */
 export const useVoteText = () => (key: VoteTextKey, values: Record<string, string | number> = {}): string =>

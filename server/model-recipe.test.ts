@@ -18,11 +18,11 @@ const translation = (ingredients = 2, steps = 3) => ({
 const answering = (body: unknown): ModelCall => async () => (typeof body === 'string' ? body : JSON.stringify(body))
 
 describe('translateRecipe', () => {
-  const all = { en: translation(), de: translation(), jp: translation(), th: translation() }
+  const all = { en: translation(), de: translation(), jp: translation(), th: translation(), it: translation() }
 
-  it('returns the four languages, accepting a fenced JSON answer', async () => {
+  it('returns the five languages, accepting a fenced JSON answer', async () => {
     const result = await translateRecipe(answering(`\`\`\`json\n${JSON.stringify(all)}\n\`\`\``), recipe, 'en')
-    expect(Object.keys(result)).toEqual(['en', 'de', 'jp', 'th'])
+    expect(Object.keys(result)).toEqual(['en', 'de', 'jp', 'th', 'it'])
     expect(result.de.steps).toHaveLength(3)
   })
 
@@ -35,7 +35,7 @@ describe('translateRecipe', () => {
 
   it.each([
     ['text that is not JSON', 'Sure! Here you go.'],
-    ['a missing language', { en: translation(), de: translation(), jp: translation() }],
+    ['a missing language', { en: translation(), de: translation(), jp: translation(), th: translation() }],
     ['an empty title', { ...all, de: { ...translation(), title: '' } }],
     ['a different number of steps', { ...all, th: translation(2, 2) }],
     ['a different number of ingredients', { ...all, jp: translation(1, 3) }],

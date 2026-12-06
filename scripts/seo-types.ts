@@ -1,4 +1,4 @@
-export type SeoLanguage = 'en' | 'de' | 'jp' | 'th'
+export type SeoLanguage = 'en' | 'de' | 'jp' | 'th' | 'it'
 
 /** Pages that have fixed text; recipe pages take theirs from the recipe. */
 export type StaticPageKey = 'home' | 'voteNew' | 'submit' | 'impressum' | 'datenschutz'

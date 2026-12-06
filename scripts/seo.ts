@@ -2,8 +2,8 @@ import { DEFAULT_DESCRIPTION, PAGE_COPY, SITE_NAMES } from './seo-pages.ts'
 import type { HeadModel, RecipeSeoInput, RouteKind, SeoLanguage, StaticPageKey } from './seo-types.ts'
 
 export const HEAD_MARKER = '<!--head-->'
-const LANGUAGES: SeoLanguage[] = ['en', 'de', 'jp', 'th']
-const LOCALES: Record<SeoLanguage, string> = { en: 'en_US', de: 'de_DE', jp: 'ja_JP', th: 'th_TH' }
+const LANGUAGES: SeoLanguage[] = ['en', 'de', 'jp', 'th', 'it']
+const LOCALES: Record<SeoLanguage, string> = { en: 'en_US', de: 'de_DE', jp: 'ja_JP', th: 'th_TH', it: 'it_IT' }
 const STATIC_PATHS: Record<StaticPageKey, string> = {
   home: '/',
   voteNew: '/vote/new',

@@ -56,6 +56,12 @@ describe('recipeHead', () => {
   it('falls back to a language the recipe has', () => {
     expect(recipeHead(soup, 'th', SITE).lang).toBe('en')
   })
+
+  it('speaks Italian when the recipe has it and marks the locale', () => {
+    const italian = { ...soup, languages: { ...soup.languages, it: soup.languages.en } }
+    expect(recipeHead(italian, 'it', SITE).lang).toBe('it')
+    expect(recipeHead(italian, 'it', SITE).alternates.map((alternate) => alternate.lang)).toContain('it')
+  })
 })
 
 describe('renderHeadTags and renderShell', () => {
@@ -88,6 +94,13 @@ describe('staticPageHead and headForPath', () => {
   it('shows the legal pages in English for a language they do not exist in', () => {
     expect(staticPageHead('datenschutz', 'jp', SITE).lang).toBe('en')
     expect(staticPageHead('datenschutz', 'de', SITE).title).toBe('Datenschutzerklärung')
+  })
+
+  it('has Italian page copy, an it_IT locale and an Italian html lang', () => {
+    const head = staticPageHead('submit', 'it', SITE)
+    expect(head.lang).toBe('it')
+    expect(head.title).toContain('Invia')
+    expect(renderHeadTags(head)).toContain('content="it_IT"')
   })
 
   it('marks unknown and private pages noindex, and unknown ones 404', () => {

@@ -10,7 +10,7 @@ import useI18n from './useI18n'
  * - Syncs with i18n for UI translations
  */
 
-export const supportedLanguages: SupportedLanguage[] = ['en', 'de', 'jp', 'th']
+export const supportedLanguages: SupportedLanguage[] = ['en', 'de', 'jp', 'th', 'it']
 
 export const isSupportedLanguage = (value: unknown): value is SupportedLanguage =>
   supportedLanguages.some((language) => language === value)
@@ -37,6 +37,8 @@ function detectUserLanguage(): SupportedLanguage {
     'ja-jp': 'jp',
     'th': 'th',
     'th-th': 'th'
+    // Italian browsers are not mapped yet: recipes published before 'it' existed have no Italian text and the home list hides them
+    // until they are re-translated.
   }
   
   // Try exact match first
@@ -59,7 +61,7 @@ function getStoredLanguage(): SupportedLanguage | null {
   try {
     const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY)
     if (stored) {
-      const supportedLanguages: SupportedLanguage[] = ['en', 'de', 'jp', 'th']
+      const supportedLanguages: SupportedLanguage[] = ['en', 'de', 'jp', 'th', 'it']
       if (supportedLanguages.includes(stored as SupportedLanguage)) {
         return stored as SupportedLanguage
       }
@@ -109,7 +111,8 @@ export function useLanguagePreference() {
       en: 'English',
       de: 'Deutsch',
       jp: '日本語',
-      th: 'ไทย'
+      th: 'ไทย',
+      it: 'Italiano'
     }
     return languageNames[key] || key
   }
