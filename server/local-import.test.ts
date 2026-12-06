@@ -6,6 +6,7 @@ import { sendLocalRecipe } from './local-import.ts'
 import { createApp } from './app.ts'
 import { ADMIN_TOKEN, createSubmissionTestApp, recipePage, send, signIn, submit, testMedia } from './submission-test-support.ts'
 import { createTestDatabase, testConfig } from './test-support.ts'
+import { countRecipes } from './recipes.ts'
 import { createJobQueue } from './submission-services.ts'
 
 const SOUP_URL = 'https://recipes-source.example/tomato-soup'
@@ -29,9 +30,9 @@ const blocked = async () => {
 const jpeg = () => sharp({ create: { width: 20, height: 20, channels: 3, background: '#c00' } }).jpeg().toBuffer()
 
 type App = Parameters<typeof send>[0]
-const localImport = async (app: App, token = ADMIN_TOKEN, server = SERVER) =>
+const localImport = async (app: App, token = ADMIN_TOKEN, server = SERVER, replace = false) =>
   sendLocalRecipe(
-    { url: SOUP_URL, server, token },
+    { url: SOUP_URL, server, token, replace },
     {
       fetchPage: async (url) => ({ finalUrl: url, body: pageWithCover }),
       fetchImage: async () => jpeg(),
@@ -93,6 +94,15 @@ describe('importing from the owner machine', () => {
     const { app } = createSubmissionTestApp()
     await localImport(app)
     await expect(localImport(app)).rejects.toThrow('already submitted')
+  })
+
+  it('replaces the recipe of a link already there when asked to', async () => {
+    const { app, database } = createSubmissionTestApp()
+    await localImport(app)
+    const before = countRecipes(database)
+    expect(await localImport(app, ADMIN_TOKEN, SERVER, true)).toEqual({ status: 'pending' })
+    expect(await listOf(app, '/api/admin/submissions', pendingSchema)).toHaveLength(1)
+    expect(countRecipes(database)).toBe(before)
   })
 
   it('reports a wrong token', async () => {

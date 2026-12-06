@@ -27,6 +27,7 @@ const importBodySchema = z.object({
   url: z.string().trim().min(1).max(2000),
   html: z.string().min(1).max(MAX_PAGE_LENGTH),
   cover: z.string().base64().max(MAX_COVER_LENGTH).optional(),
+  replace: z.boolean().optional(),
 })
 
 const digest = (value: string): Buffer => createHash('sha256').update(value).digest()
@@ -128,7 +129,7 @@ export const registerAdminRoutes = (app: Hono, { database, services }: Submissio
   app.post('/api/admin/imports', async (context) => {
     const body = importBodySchema.safeParse(await context.req.json().catch(() => undefined))
     if (!body.success) return context.json({ error: 'Send a JSON body with a url, the page html and optionally the cover' }, 400)
-    const link = await checkNewLink({ database, services }, body.data.url)
+    const link = await checkNewLink({ database, services }, body.data.url, body.data.replace)
     if ('error' in link) return context.json({ error: link.error }, link.code)
     const { html, cover } = body.data
     const coverUrl = extractJsonLdRecipe(html)?.coverImage

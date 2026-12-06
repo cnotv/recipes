@@ -30,7 +30,7 @@ const finished = async (services: LocalImportServices, url: string, polls: numbe
 }
 
 /** Fetches a recipe page from this machine and hands it to the server, where it waits for approval. */
-export const sendLocalRecipe = async ({ url, server, token }: LocalImport, services: LocalImportServices): Promise<LocalImportOutcome> => {
+export const sendLocalRecipe = async ({ url, server, token, replace }: LocalImport, services: LocalImportServices): Promise<LocalImportOutcome> => {
   const target = new URL(server)
   if (target.protocol !== 'https:' && !LOOPBACK.includes(target.hostname)) throw userError('The server address must use https')
   const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
@@ -48,7 +48,7 @@ export const sendLocalRecipe = async ({ url, server, token }: LocalImport, servi
   const coverUrl = extractJsonLdRecipe(page.body)?.coverImage
   // A missing picture is no reason to lose the recipe.
   const cover = coverUrl === undefined ? undefined : await services.fetchImage(coverUrl).catch(() => undefined)
-  const sent = await post('/api/admin/imports', { url, html: page.body, ...(cover ? { cover: cover.toString('base64') } : {}) }, { cookie })
+  const sent = await post('/api/admin/imports', { url, html: page.body, ...(replace ? { replace } : {}), ...(cover ? { cover: cover.toString('base64') } : {}) }, { cookie })
   const { id } = acceptedSchema.parse(await readOk(sent))
   return finished(services, new URL(`/api/submissions/${id}`, target).href, MAX_POLLS)
 }

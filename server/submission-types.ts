@@ -40,6 +40,8 @@ export type ImportedRecipe = {
   description?: string
   ingredients: string[]
   steps: string[]
+  /** One picture link per step, '' for a step without one; only present when the page numbers its photos. */
+  stepImages?: string[]
   cuisine?: string
   difficulty: RecipeDifficulty
   coverImage?: string
