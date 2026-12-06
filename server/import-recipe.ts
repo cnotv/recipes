@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizeCuisine } from './cuisine-names.ts'
 import type { RecipeDifficulty } from './types.ts'
 import type { ImportedRecipe, SourceLanguage } from './submission-types.ts'
 
@@ -49,7 +50,8 @@ const toImportedRecipe = (node: z.infer<typeof recipeNodeSchema>): ImportedRecip
   const steps = node.recipeInstructions
   const title = cleanText(node.name)
   if (title === '' || ingredients.length === 0 || steps.length === 0) return undefined
-  const cuisine = asList(node.recipeCuisine).map(cleanText).find(Boolean)
+  const rawCuisine = asList(node.recipeCuisine).map(cleanText).find(Boolean)
+  const cuisine = rawCuisine === undefined ? undefined : normalizeCuisine(rawCuisine)
   const coverImage = asList(node.image).find(isHttpUrl)
   const description = node.description === undefined ? '' : cleanText(node.description)
   return {

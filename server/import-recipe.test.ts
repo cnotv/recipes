@@ -27,6 +27,10 @@ describe('extractJsonLdRecipe', () => {
     })
   })
 
+  it('files a source language cuisine under the English name', () => {
+    expect(extractJsonLdRecipe(page({ ...recipeNode, recipeCuisine: 'Italiana' }))?.cuisine).toBe('Italian')
+  })
+
   it('finds a Recipe inside an @graph and a type list', () => {
     const graph = { '@graph': [{ '@type': 'WebSite' }, { ...recipeNode, '@type': ['Recipe', 'Thing'] }] }
     expect(extractJsonLdRecipe(page(graph))?.title).toBe('Tomato Soup & Bread')
