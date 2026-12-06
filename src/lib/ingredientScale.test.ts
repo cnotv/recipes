@@ -72,9 +72,20 @@ describe('resolveAmounts', () => {
     expect(salt).toEqual({ line: '2 tsp salt', estimated: true })
   })
 
-  it('shares 100 g per person across the lines the steps do not cover', () => {
-    const result = resolveAmounts(['200 g flour', 'basil', 'pepper'], ['Cook.'], 4)
-    expect(result.map((item) => item.line)).toEqual(['200 g flour', '200 g basil', '200 g pepper'])
-    expect(resolveAmounts(['basil'], [], 1)[0].line).toBe('100 g basil')
+  it('shares the 100 g per person across the lines that give weight, meat and starch most', () => {
+    const result = resolveAmounts(['chicken', 'rice', 'carrot'], [], 1)
+    expect(result.map((item) => item.line)).toEqual(['43 g chicken', '43 g rice', '14 g carrot'])
+  })
+
+  it('takes what the written amounts already weigh off the share', () => {
+    expect(resolveAmounts(['200 g flour', 'beef'], [], 4).map((item) => item.line)).toEqual(['200 g flour', '200 g beef'])
+  })
+
+  it('leaves seasonings without an amount', () => {
+    expect(resolveAmounts(['salt', 'fresh basil', 'beef'], [], 1)).toEqual([
+      { line: 'salt', estimated: false },
+      { line: 'fresh basil', estimated: false },
+      { line: '100 g beef', estimated: true },
+    ])
   })
 })

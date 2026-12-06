@@ -2,7 +2,7 @@ import type { Diet } from './recipe-types.ts'
 
 const wordsPattern = (words: string[]): RegExp => new RegExp(`\\b(?:${words.join('|')})(?:s|es)?\\b`, 'i')
 
-const MEAT_OR_FISH = wordsPattern([
+export const MEAT_OR_FISH = wordsPattern([
   'beef', 'pork', 'chicken', 'lamb', 'mutton', 'turkey', 'duck', 'veal', 'bacon', 'ham', 'sausage', 'chorizo', 'salami',
   'prosciutto', 'pancetta', 'guanciale', 'meat', 'mince', 'minced', 'meatball', 'steak', 'rib', 'brisket', 'oxtail', 'liver',
   'lard', 'gelatin', 'gelatine', 'fish', 'salmon', 'tuna', 'cod', 'anchovy', 'anchovies', 'sardine', 'mackerel', 'shrimp',

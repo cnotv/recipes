@@ -1,3 +1,5 @@
+import { MEAT_OR_FISH } from '../../scripts/dietary'
+
 export type UnitSystem = 'original' | 'metric' | 'us'
 
 type UnitKind = 'mass' | 'volume'
@@ -120,18 +122,36 @@ const amountInSteps = (line: string, stepTexts: string[]): string | undefined =>
     .find((found) => found !== undefined)
 }
 
+const SEASONING = /\b(?:salt|pepper|peppercorn|spice|paprika|cumin|turmeric|cinnamon|nutmeg|clove|cardamom|coriander|saffron|curry powder|chili|chilli|herb|basil|parsley|cilantro|thyme|oregano|rosemary|mint|dill|chive|sage|bay|vanilla|oil|vinegar|sugar|honey|sauce|paste|stock|broth|bouillon|wine|water|garlic|ginger|lemon|lime|zest|yeast|baking|msg|dashi)/i
+// Meat, fish and starches carry most of a dish's weight.
+const STAPLE = /\b(?:rice|potato|bean|lentil|chickpea|quinoa|oat|corn|noodle|pasta|bread|flour|couscous|udon|ramen|gnocchi|dumpling|spaetzle|spätzle)/i
+const HEAVY_WEIGHT = 3
+
+const weightOf = (line: string): number => (MEAT_OR_FISH.test(line) || STAPLE.test(line) ? HEAVY_WEIGHT : 1)
+
+const gramsWritten = (line: string): number => {
+  const parsed = parseIngredient(line)
+  const unit = parsed?.unit ? UNITS[parsed.unit] : undefined
+  return parsed && unit ? parsed.low * unit.baseAmount : 0
+}
+
 /**
- * Gives every line without an amount one: first the amount the steps mention, otherwise an equal share of
- * 100 g per person for the lines that are still without one.
+ * Gives every line without an amount one: the amount the steps mention, otherwise a share of the dish's
+ * 100 g per person. The share goes to the lines that give a dish its weight, meat and starch most of all,
+ * and what the other lines already weigh is taken off first. Seasonings stay as written.
  */
 export const resolveAmounts = (ingredients: string[], stepTexts: string[], servings: number): ResolvedIngredient[] => {
   const withoutAmount = ingredients.filter((line) => parseIngredient(line) === undefined)
   const fromSteps = new Map(withoutAmount.map((line) => [line, amountInSteps(line, stepTexts)] as const))
-  const unresolvedCount = withoutAmount.filter((line) => fromSteps.get(line) === undefined).length
-  const shareInGrams = Math.max(1, Math.round((GRAMS_PER_PERSON * servings) / Math.max(1, unresolvedCount)))
+  const bulkLines = withoutAmount.filter((line) => fromSteps.get(line) === undefined && !SEASONING.test(line))
+  const totalWeight = bulkLines.reduce((sum, line) => sum + weightOf(line), 0)
+  const writtenGrams = ingredients.reduce((sum, line) => sum + gramsWritten(line), 0)
+  const remainingGrams = Math.max(0, GRAMS_PER_PERSON * servings - writtenGrams)
   return ingredients.map((line) => {
     if (parseIngredient(line) !== undefined) return { line, estimated: false }
     const found = fromSteps.get(line)
-    return { line: `${found ?? `${shareInGrams} g`} ${line}`, estimated: true }
+    if (found !== undefined) return { line: `${found} ${line}`, estimated: true }
+    if (!bulkLines.includes(line) || remainingGrams === 0) return { line, estimated: false }
+    return { line: `${Math.max(1, Math.round((remainingGrams * weightOf(line)) / totalWeight))} g ${line}`, estimated: true }
   })
 }
