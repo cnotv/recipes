@@ -16,8 +16,26 @@ describe('app shell', () => {
     await flushPromises()
     expect(wrapper.findAll('header .app-nav-link').map((link) => link.attributes('href'))).toEqual(['/', '/vote/new', '/submit'])
     const labels = wrapper.findAll('header label').map((label) => label.text())
-    expect(labels).toEqual(['Language', 'Theme'])
+    expect(labels).toEqual(['Language'])
+    expect(wrapper.findAll('header .app-nav-link').map((link) => link.attributes('aria-label'))).toEqual([undefined, 'Vote', 'Submit a recipe'])
+    expect(wrapper.find('header .ui-select__trigger').text()).toBe('EN')
+    expect(wrapper.find('header .ui-header__brand').exists()).toBe(false)
     expect(wrapper.find('footer').exists()).toBe(false)
+    wrapper.unmount()
+  })
+})
+
+describe('theme button', () => {
+  afterEach(() => useTheme().setMode('system'))
+
+  it('shows the mode as an icon and steps through the modes', async () => {
+    useTheme().setMode('light')
+    const router = createTestRouter()
+    await router.push('/submit')
+    const wrapper = mount(App, { global: { plugins: testPlugins(router) }, attachTo: document.body })
+    await flushPromises()
+    await wrapper.find('header button[aria-label^="Theme"]').trigger('click')
+    expect(useTheme().mode.value).toBe('dark')
     wrapper.unmount()
   })
 })

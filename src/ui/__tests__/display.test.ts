@@ -20,7 +20,7 @@ describe('display components', () => {
   })
 
   it('draws every icon with at least one path', () => {
-    expect(iconNames).toHaveLength(16)
+    expect(iconNames).toHaveLength(18)
     iconNames.forEach((name) => expect(mount(UiIcon, { props: { name } }).findAll('path').length).toBeGreaterThan(0))
   })
 

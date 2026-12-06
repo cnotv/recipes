@@ -8,6 +8,7 @@ export type IconName =
   | 'info'
   | 'alert'
   | 'menu'
+  | 'monitor'
   | 'moon'
   | 'plus'
   | 'search'
@@ -15,6 +16,7 @@ export type IconName =
   | 'star'
   | 'sun'
   | 'trash'
+  | 'vote'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ControlSize = 'md' | 'sm'

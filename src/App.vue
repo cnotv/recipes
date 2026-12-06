@@ -3,6 +3,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PwaStatus from './components/PwaStatus.vue'
+import UiIcon from './ui/UiIcon.vue'
 import UiHeader from './ui/UiHeader.vue'
 import UiIconButton from './ui/UiIconButton.vue'
 import UiInput from './ui/UiInput.vue'
@@ -10,10 +11,12 @@ import UiSelect from './ui/UiSelect.vue'
 import { isSupportedLanguage, supportedLanguages, useLanguagePreference } from './composables/useLanguagePreference'
 import { useRouteHead } from './composables/useHead'
 import { useRecipeSearch } from './composables/useRecipeSearch'
+import type { ThemeMode } from './types/Theme'
+import type { IconName } from './ui/types'
 import { themeModes, useTheme } from './composables/useTheme'
 
 const { t } = useI18n()
-const { currentLanguage, getLanguageName, setLanguage } = useLanguagePreference()
+const { currentLanguage, setLanguage } = useLanguagePreference()
 const { mode, setMode } = useTheme()
 const router = useRouter()
 const { searchText, searchOpen, openSearch, closeSearch } = useRecipeSearch()
@@ -28,26 +31,28 @@ const startSearch = async () => {
   searchField.value?.querySelector('input')?.focus()
 }
 
-const languageOptions = computed(() => supportedLanguages.map((value) => ({ value, label: getLanguageName(value) })))
-const themeOptions = computed(() => themeModes.map((value) => ({ value, label: t(value) })))
+// Initials keep the bar on one line on a phone.
+const languageOptions = computed(() => supportedLanguages.map((value) => ({ value, label: value.toUpperCase() })))
+const THEME_ICONS: Record<ThemeMode, IconName> = { light: 'sun', dark: 'moon', system: 'monitor' }
 
 const chooseLanguage = (value: string | undefined) => {
   if (isSupportedLanguage(value)) setLanguage(value)
 }
 
-const chooseTheme = (value: string | undefined) => {
-  const chosen = themeModes.find((candidate) => candidate === value)
-  if (chosen) setMode(chosen)
-}
+const cycleTheme = () => setMode(themeModes[(themeModes.indexOf(mode.value) + 1) % themeModes.length] ?? 'system')
 </script>
 
 <template>
   <div class="app-shell">
     <a class="skip-link" href="#main">{{ t('skipToContent') }}</a>
-    <UiHeader :brand="t('recipeCollection')" :searching="searchOpen">
+    <UiHeader :searching="searchOpen">
       <router-link class="app-nav-link" to="/">{{ t('recipes') }}</router-link>
-      <router-link class="app-nav-link" to="/vote/new">{{ t('navVote') }}</router-link>
-      <router-link class="app-nav-link" to="/submit">{{ t('navSubmit') }}</router-link>
+      <router-link class="app-nav-link" to="/vote/new" :aria-label="t('navVote')" :title="t('navVote')">
+        <UiIcon name="vote" />
+      </router-link>
+      <router-link class="app-nav-link" to="/submit" :aria-label="t('navSubmit')" :title="t('navSubmit')">
+        <UiIcon name="plus" />
+      </router-link>
       <template #search>
         <div ref="searchField" class="app-search" @keydown.esc="closeSearch">
           <UiInput v-model="searchText" type="search" hide-label :label="t('searchLabel')" :placeholder="t('searchPlaceholder')" />
@@ -63,7 +68,7 @@ const chooseTheme = (value: string | undefined) => {
           :model-value="currentLanguage"
           @update:model-value="chooseLanguage"
         />
-        <UiSelect hide-label :label="t('theme')" :options="themeOptions" :model-value="mode" @update:model-value="chooseTheme" />
+        <UiIconButton :icon="THEME_ICONS[mode]" :label="`${t('theme')}: ${t(mode)}`" @click="cycleTheme" />
       </template>
     </UiHeader>
     <PwaStatus />
