@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import UiButton from '../ui/UiButton.vue'
 import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiInput from '../ui/UiInput.vue'
+import { splitIngredient } from '../lib/ingredientParts'
 import { resolveAmounts, scaleIngredient } from '../lib/ingredientScale'
 import type { UnitSystem } from '../lib/ingredientScale'
 
@@ -50,7 +51,11 @@ const reset = () => {
   </div>
   <ul class="ingredient-list">
     <li v-for="(ingredient, index) in resolved" :key="index">
-      {{ scaleIngredient(ingredient.line, factor, unitSystem) }}<span v-if="ingredient.estimated" class="ingredient-estimate"> ({{ t('amountEstimated') }})</span>
+      <template v-for="parts in [splitIngredient(scaleIngredient(ingredient.line, factor, unitSystem))]" :key="parts.name">
+        <template v-if="parts.amount"><span class="ingredient-amount">{{ parts.amount }}</span>{{ ' ' }}</template>
+        <RouterLink class="ingredient-name" :to="{ name: 'home', query: { ingredient: parts.name.toLowerCase() } }">{{ parts.name }}</RouterLink>
+        <span v-if="parts.note" class="ingredient-note"> {{ parts.note }}</span>
+      </template><span v-if="ingredient.estimated" class="ingredient-estimate"> ({{ t('amountEstimated') }})</span>
     </li>
   </ul>
 </template>
@@ -61,6 +66,12 @@ const reset = () => {
   flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+.ingredient-amount {
+  font-weight: 600;
+}
+.ingredient-note {
+  color: var(--color-text-muted);
 }
 .ingredient-estimate {
   color: var(--color-text-muted);

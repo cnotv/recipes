@@ -31,9 +31,9 @@ const openFilter = async (wrapper: Awaited<ReturnType<typeof mountHome>>['wrappe
   await flushPromises()
 }
 
-const mountHome = async () => {
+const mountHome = async (path = '/') => {
   const router = createTestRouter()
-  await router.push('/')
+  await router.push(path)
   const wrapper = mount(HomeView, { global: { plugins: testPlugins(router) } })
   await flushPromises()
   return { wrapper, router }
@@ -51,6 +51,16 @@ describe('home view', () => {
   })
 
   afterEach(() => vi.useRealTimers())
+
+  it('starts filtered by the ingredient a recipe linked to', async () => {
+    loadRecipeIndex.mockImplementation(async () => [
+      buildMetadata({ slug: 'curry', title: 'Green curry', ingredients: ['200 g tofu'] }),
+      buildMetadata({ slug: 'stew', title: 'Beef stew', ingredients: ['500 g beef'] }),
+    ])
+    const { wrapper } = await mountHome('/?ingredient=tofu')
+    expect(wrapper.text()).toContain('Green curry')
+    expect(wrapper.text()).not.toContain('Beef stew')
+  })
 
   it('shows the first page of recipes in the chosen language', async () => {
     const { wrapper } = await mountHome()

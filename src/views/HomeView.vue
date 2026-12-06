@@ -39,7 +39,9 @@ const error = ref('')
 const currentDisplayCount = ref(recipesPerPage)
 const isLoadingMore = ref(false)
 
-const filters = ref<RecipeFilterState>({ ...NO_FILTERS, cuisines: selectedCuisines.value })
+// A link from a recipe's ingredient arrives as ?ingredient=<name>.
+const linkedIngredients = [route.query.ingredient].flat().filter((name): name is string => typeof name === 'string' && name !== '')
+const filters = ref<RecipeFilterState>({ ...NO_FILTERS, cuisines: selectedCuisines.value, ingredients: linkedIngredients })
 
 const filteredRecipes = computed(() =>
   filterRecipes(

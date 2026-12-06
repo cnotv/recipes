@@ -40,6 +40,13 @@ describe('recipe detail view', () => {
     expect(wrapper.find('a[href="https://example.com/curry"]').exists()).toBe(true)
   })
 
+  it('shows the amount apart from the ingredient, which links to every recipe that uses it', async () => {
+    const { wrapper } = await mountDetail('/recipe/curry')
+    const first = wrapper.find('.ingredient-list li')
+    expect(first.find('.ingredient-amount').text()).toBe('1 cup')
+    expect(first.find('a.ingredient-name').attributes('href')).toBe('/?ingredient=coconut+milk')
+  })
+
   it('sums the recipe up in one line', async () => {
     const { wrapper } = await mountDetail('/recipe/curry')
     expect(wrapper.find('.recipe-summary').text()).toBe('Thai, 3 Ingredients, 2 Steps')

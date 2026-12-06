@@ -1,6 +1,6 @@
 import type { Diet } from '../../scripts/recipe-types'
 import type { RecipeMetadata } from '../composables/useRecipes'
-import { parseIngredient } from './ingredientScale'
+import { ingredientName } from './ingredientParts'
 
 export type MinuteRange = [from: number, to: number]
 
@@ -60,27 +60,6 @@ export const activeFilterCount = (filters: RecipeFilters): number =>
   filters.difficulties.length +
   filters.diets.length +
   [filters.totalMinutes, filters.preparationMinutes, filters.cookingMinutes].filter((range) => range !== null).length
-
-// Counting words that precede the real name ("1 can coconut milk", "a pinch salt", "15 g of sugar").
-const LEADING_MEASURE = /^(?:(?:as needed|as required)\s+)?(?:(?:an?\s+)?(?:cans?|servings?|pinch|dash|handful|bunch|sprigs?|slices?|pieces?|stalks?|cloves?|packages?)\s+)?(?:of\s+)?/
-// Cooking notes that follow the name ("black pepper to taste", "diced onion for garnish", "beef such as ribeye").
-const TRAILING_NOTE = /\s+(?:to taste|as needed|as required|for\s|such as\s|approximately\s|about\s).*$/
-const TRAILING_AMOUNT = /\s+\d[\d.,/]*\s*\p{L}*\.?$/u
-const MOST_WORDS_IN_A_NAME = 5
-
-/** One ingredient out of a recipe line: no amount, unit, note or alternative; empty when the line is not a clear single ingredient. */
-const ingredientName = (line: string): string => {
-  const unranged = line.replace(/(\d)\s+to\s+(\d)/g, '$1-$2')
-  const bare = (parseIngredient(unranged)?.rest ?? unranged).replace(TRAILING_AMOUNT, '')
-  const name = bare
-    .split(/[,(;]|\s+or\s+|\s+and\/or\s+/)[0]
-    .trim()
-    .toLowerCase()
-    .replace(LEADING_MEASURE, '')
-    .replace(TRAILING_NOTE, '')
-    .trim()
-  return name.split(/\s+/).length > MOST_WORDS_IN_A_NAME ? '' : name
-}
 
 /** Every distinct ingredient across the recipes, for the filter's choices. A variety folds into the plain ingredient when that is listed too ("kosher salt" into "salt"). */
 export const ingredientNames = (recipes: RecipeMetadata[]): string[] => {
