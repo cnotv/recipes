@@ -43,6 +43,7 @@ export interface UITranslations {
   hoursShort: string
   servings: string
   servingsOriginal: string
+  servingsSplit: string
   servingsFewer: string
   servingsMore: string
   unitsLabel: string
@@ -204,6 +205,7 @@ const messages = {
     hoursShort: 'h',
     servings: 'Servings',
     servingsOriginal: 'Original',
+    servingsSplit: 'Scale to servings',
     servingsFewer: 'Fewer servings',
     servingsMore: 'More servings',
     unitsLabel: 'Units',
@@ -364,6 +366,7 @@ const messages = {
     hoursShort: 'Std.',
     servings: 'Portionen',
     servingsOriginal: 'Original',
+    servingsSplit: 'Auf Portionen umrechnen',
     servingsFewer: 'Weniger Portionen',
     servingsMore: 'Mehr Portionen',
     unitsLabel: 'Einheiten',
@@ -524,6 +527,7 @@ const messages = {
     hoursShort: '時間',
     servings: '人数',
     servingsOriginal: '元の量',
+    servingsSplit: '人数に合わせる',
     servingsFewer: '人数を減らす',
     servingsMore: '人数を増やす',
     unitsLabel: '単位',
@@ -684,6 +688,7 @@ const messages = {
     hoursShort: 'ชม.',
     servings: 'จำนวนที่เสิร์ฟ',
     servingsOriginal: 'ต้นฉบับ',
+    servingsSplit: 'ปรับตามจำนวนที่เสิร์ฟ',
     servingsFewer: 'ลดจำนวนที่เสิร์ฟ',
     servingsMore: 'เพิ่มจำนวนที่เสิร์ฟ',
     unitsLabel: 'หน่วย',
@@ -844,6 +849,7 @@ const messages = {
     hoursShort: 'h',
     servings: 'Porzioni',
     servingsOriginal: 'Originale',
+    servingsSplit: 'Adatta alle porzioni',
     servingsFewer: 'Meno porzioni',
     servingsMore: 'Più porzioni',
     unitsLabel: 'Unità',
