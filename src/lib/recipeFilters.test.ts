@@ -61,6 +61,14 @@ describe('activeFilterCount', () => {
 })
 
 describe('ingredientNames', () => {
+  it('folds forms and plurals into the plain ingredient when it is listed', () => {
+    const garlic = buildMetadata({
+      slug: 'garlic', title: 'Garlic', diets: [],
+      ingredients: ['2 garlic', '3 garlic cloves', '1 garlic clove', '1 tbsp garlic paste', '2 onions', '1 onion', '1 tbsp curry paste'],
+    })
+    expect(ingredientNames([garlic])).toEqual(['curry paste', 'garlic', 'onion'])
+  })
+
   it('lists each distinct ingredient once, without amounts, units or notes, sorted', () => {
     const salad = buildMetadata({ slug: 'salad', title: 'Salad', ingredients: ['1 1/2 cups Tofu, cubed', '2 carrots (large)', 'salt'], diets: [] })
     const sauces = buildMetadata({
