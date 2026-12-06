@@ -1,12 +1,16 @@
 <script setup lang="ts">
-defineProps<{ brand: string }>()
+/** While `searching`, the `search` slot takes the whole bar. */
+defineProps<{ brand: string; searching?: boolean }>()
 </script>
 
 <template>
-  <header class="ui-header">
+  <header class="ui-header" :class="{ 'ui-header--searching': searching }">
+    <div v-if="searching" class="ui-header__search"><slot name="search" /></div>
+    <template v-else>
     <span class="ui-header__brand">{{ brand }}</span>
     <nav v-if="$slots.default" class="ui-header__nav"><slot /></nav>
     <div v-if="$slots.actions" class="ui-header__actions"><slot name="actions" /></div>
+    </template>
   </header>
 </template>
 
@@ -47,6 +51,22 @@ defineProps<{ brand: string }>()
   border-color: var(--color-border-default);
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
+}
+
+.ui-header__search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ui-header__search > :first-child {
+  flex: 1;
+}
+
+/* The close button beside the box already clears it. */
+.ui-header__search input::-webkit-search-cancel-button {
+  display: none;
 }
 
 @media (max-width: 40rem) {

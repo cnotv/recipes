@@ -22,6 +22,24 @@ describe('app shell', () => {
   })
 })
 
+describe('header search', () => {
+  it('turns the whole bar into a search box and back', async () => {
+    const router = createTestRouter()
+    await router.push('/submit')
+    const wrapper = mount(App, { global: { plugins: testPlugins(router) }, attachTo: document.body })
+    await flushPromises()
+    await wrapper.find('header button[aria-label="Search recipes"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('home')
+    expect(wrapper.find('header input[type="search"]').exists()).toBe(true)
+    expect(wrapper.find('header .app-nav-link').exists()).toBe(false)
+    await wrapper.find('header button[aria-label="Close"]').trigger('click')
+    expect(wrapper.find('header input[type="search"]').exists()).toBe(false)
+    expect(wrapper.find('header .app-nav-link').exists()).toBe(true)
+    wrapper.unmount()
+  })
+})
+
 describe('not found view', () => {
   it('explains the dead end and links home', async () => {
     const router = createTestRouter()

@@ -6,12 +6,12 @@ import RecipeSkeleton from '../components/RecipeSkeleton.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiEmptyState from '../ui/UiEmptyState.vue'
-import UiInput from '../ui/UiInput.vue'
 import UiRecipeCard from '../ui/UiRecipeCard.vue'
 import UiToast from '../ui/UiToast.vue'
 import { useCuisinePreference } from '../composables/useCuisinePreference'
 import { useInfiniteScroll } from '../composables/useInfiniteScroll'
 import { isSupportedLanguage, useLanguagePreference } from '../composables/useLanguagePreference'
+import { useRecipeSearch } from '../composables/useRecipeSearch'
 import { useRecipes } from '../composables/useRecipes'
 import type { RecipeMetadata } from '../composables/useRecipes'
 import type { SupportedLanguage } from '../types/Recipe'
@@ -29,11 +29,11 @@ const { t } = useI18n()
 const { currentLanguage, getLanguageName, wasLanguageAutoDetected, setLanguage } = useLanguagePreference()
 const { selectedCuisine } = useCuisinePreference()
 const { loadRecipeIndex } = useRecipes()
+const { searchText } = useRecipeSearch()
 
 const showLanguageDetectionInfo = ref(false)
 const recipeMetadata = ref<RecipeMetadata[]>([])
 const loading = ref(true)
-const searchText = ref('')
 const error = ref('')
 const currentDisplayCount = ref(recipesPerPage)
 const isLoadingMore = ref(false)
@@ -117,9 +117,7 @@ watch(currentLanguage, (language) => router.replace({ ...route, query: { ...rout
 
 <template>
   <div class="page">
-    <h1 class="page-title">{{ t('recipes') }}</h1>
-
-    <UiInput v-model="searchText" type="search" :label="t('searchLabel')" :placeholder="t('searchPlaceholder')" />
+    <h1 class="visually-hidden">{{ t('recipes') }}</h1>
 
     <UiChoiceChips
       v-if="!loading && !error"

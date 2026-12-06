@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { buildMetadata, createTestRouter, testPlugins } from './support'
 import HomeView from '../HomeView.vue'
 import { useCuisinePreference } from '../../composables/useCuisinePreference'
+import { useRecipeSearch } from '../../composables/useRecipeSearch'
 import { useLanguagePreference } from '../../composables/useLanguagePreference'
 
 const recipes = [
@@ -35,6 +36,7 @@ describe('home view', () => {
     )
     localStorage.clear()
     useCuisinePreference().setCuisine('')
+    useRecipeSearch().closeSearch()
     useLanguagePreference().setLanguage('en')
   })
 
@@ -48,10 +50,10 @@ describe('home view', () => {
     expect(wrapper.text()).not.toContain('Sushi rolls')
   })
 
-  it('asks for matching recipes after typing in the search box and shows them', async () => {
+  it('asks for matching recipes after the search text changes and shows them', async () => {
     vi.useFakeTimers()
     const { wrapper } = await mountHome()
-    await wrapper.find('input[type="search"]').setValue('sushi')
+    useRecipeSearch().searchText.value = 'sushi'
     await vi.advanceTimersByTimeAsync(300)
     await flushPromises()
     expect(loadRecipeIndex).toHaveBeenLastCalledWith('sushi')
@@ -61,7 +63,7 @@ describe('home view', () => {
   it('says nothing matched when the search finds no recipe', async () => {
     vi.useFakeTimers()
     const { wrapper } = await mountHome()
-    await wrapper.find('input[type="search"]').setValue('zzz')
+    useRecipeSearch().searchText.value = 'zzz'
     await vi.advanceTimersByTimeAsync(300)
     await flushPromises()
     expect(wrapper.text()).toContain('No recipes match your search')
