@@ -53,8 +53,9 @@ const reset = () => {
     <li v-for="(ingredient, index) in resolved" :key="index">
       <template v-for="parts in [splitIngredient(scaleIngredient(ingredient.line, factor, unitSystem))]" :key="parts.name">
         <template v-if="parts.amount"><span class="ingredient-amount">{{ parts.amount }}</span>{{ ' ' }}</template>
-        <RouterLink class="ingredient-name" :to="{ name: 'home', query: { ingredient: parts.name.toLowerCase() } }">{{ parts.name }}</RouterLink>
-        <span v-if="parts.note" class="ingredient-note"> {{ parts.note }}</span>
+        <template v-if="parts.descriptor">{{ parts.descriptor }}{{ ' ' }}</template>
+        <RouterLink v-if="parts.name" class="ingredient-name" :to="{ name: 'home', query: { ingredient: parts.name.toLowerCase() } }">{{ parts.name }}</RouterLink>
+        <template v-if="parts.note">{{ ' ' }}<span class="ingredient-note">{{ parts.note }}</span></template>
       </template><span v-if="ingredient.estimated" class="ingredient-estimate"> ({{ t('amountEstimated') }})</span>
     </li>
   </ul>
