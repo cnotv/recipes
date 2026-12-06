@@ -7,6 +7,7 @@ const props = defineProps<{
   type?: 'text' | 'email' | 'search' | 'password' | 'number' | 'datetime-local'
   placeholder?: string
   hint?: string
+  hideLabel?: boolean
   error?: string
   disabled?: boolean
 }>()
@@ -17,7 +18,7 @@ const describedBy = computed(() => (props.error || props.hint ? `${id}-note` : u
 
 <template>
   <div class="ui-field">
-    <label class="ui-field__label" :for="id">{{ label }}</label>
+    <label class="ui-field__label" :class="{ 'visually-hidden': hideLabel }" :for="id">{{ label }}</label>
     <input
       :id="id"
       v-model="model"

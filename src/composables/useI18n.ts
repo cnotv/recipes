@@ -47,6 +47,9 @@ export interface UITranslations {
   error: string
   noRecipes: string
   noRecipesAvailable: string
+  searchLabel: string
+  searchPlaceholder: string
+  noSearchResults: string
   more: string
   
   // Language detection
@@ -169,6 +172,9 @@ const messages = {
     error: 'Error loading recipes',
     noRecipes: 'No recipes available',
     noRecipesAvailable: 'No recipes available in {language}',
+    searchLabel: 'Search recipes',
+    searchPlaceholder: 'Title or ingredient',
+    noSearchResults: 'No recipes match your search',
     more: 'more',
     
     // Language detection
@@ -290,6 +296,9 @@ const messages = {
     error: 'Fehler beim Laden der Rezepte',
     noRecipes: 'Keine Rezepte verfügbar',
     noRecipesAvailable: 'Keine Rezepte in {language} verfügbar',
+    searchLabel: 'Rezepte suchen',
+    searchPlaceholder: 'Titel oder Zutat',
+    noSearchResults: 'Keine Rezepte passen zur Suche',
     more: 'weitere',
     
     // Language detection
@@ -411,6 +420,9 @@ const messages = {
     error: 'レシピの読み込みエラー',
     noRecipes: 'レシピが見つかりません',
     noRecipesAvailable: '{language}でのレシピがありません。',
+    searchLabel: 'レシピを検索',
+    searchPlaceholder: 'タイトルまたは材料',
+    noSearchResults: '検索に一致するレシピがありません',
     more: 'その他',
     
     // Language detection
@@ -532,6 +544,9 @@ const messages = {
     error: 'เกิดข้อผิดพลาดในการโหลดสูตรอาหาร',
     noRecipes: 'ไม่มีสูตรอาหารให้ดู',
     noRecipesAvailable: 'ไม่มีสูตรอาหารใน{language}',
+    searchLabel: 'ค้นหาสูตรอาหาร',
+    searchPlaceholder: 'ชื่อหรือส่วนผสม',
+    noSearchResults: 'ไม่พบสูตรอาหารที่ตรงกับการค้นหา',
     more: 'เพิ่มเติม',
     
     // Language detection

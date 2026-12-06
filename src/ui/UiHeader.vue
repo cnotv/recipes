@@ -1,12 +1,16 @@
 <script setup lang="ts">
-defineProps<{ brand: string }>()
+/** While `searching`, the `search` slot takes the whole bar. */
+defineProps<{ brand?: string; searching?: boolean }>()
 </script>
 
 <template>
-  <header class="ui-header">
-    <span class="ui-header__brand">{{ brand }}</span>
+  <header class="ui-header" :class="{ 'ui-header--searching': searching }">
+    <div v-if="searching" class="ui-header__search"><slot name="search" /></div>
+    <template v-else>
+    <span v-if="brand" class="ui-header__brand">{{ brand }}</span>
     <nav v-if="$slots.default" class="ui-header__nav"><slot /></nav>
     <div v-if="$slots.actions" class="ui-header__actions"><slot name="actions" /></div>
+    </template>
   </header>
 </template>
 
@@ -14,8 +18,7 @@ defineProps<{ brand: string }>()
 .ui-header {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
+  gap: var(--space-2) var(--space-4);
   min-height: var(--size-control-lg);
   /* Lines the brand and the selects up with the 72rem content column below. */
   padding: var(--space-4) max(var(--space-4), calc((100% - 72rem) / 2));
@@ -32,8 +35,7 @@ defineProps<{ brand: string }>()
 .ui-header__nav {
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .ui-header__actions {
@@ -49,10 +51,20 @@ defineProps<{ brand: string }>()
   font-size: var(--font-size-sm);
 }
 
-@media (max-width: 40rem) {
-  .ui-header__nav {
-    order: 3;
-    flex-basis: 100%;
-  }
+.ui-header__search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
 }
+
+.ui-header__search > :first-child {
+  flex: 1;
+}
+
+/* The close button beside the box already clears it. */
+.ui-header__search input::-webkit-search-cancel-button {
+  display: none;
+}
+
 </style>
