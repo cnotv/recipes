@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ingredientName, splitIngredient } from './ingredientParts'
+import { ingredientKey, ingredientName, splitIngredient } from './ingredientParts'
 
 describe('splitIngredient', () => {
   const parts = (amount: string, descriptor: string, name: string, note: string) => ({ amount, descriptor, name, note })
@@ -45,6 +45,14 @@ describe('splitIngredient', () => {
 
   it('finds a trailing amount', () => {
     expect(splitIngredient('หอมแดง 120 กรัม')).toEqual(parts('120 กรัม', '', 'หอมแดง', ''))
+  })
+})
+
+describe('ingredientKey', () => {
+  it('drops clove from a name, leaves a lone word alone', () => {
+    expect(ingredientKey('Garlic cloves')).toBe('garlic')
+    expect(ingredientKey('garlic clove')).toBe('garlic')
+    expect(ingredientKey('clove')).toBe('clove')
   })
 })
 

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import UiButton from '../ui/UiButton.vue'
 import UiChoiceChips from '../ui/UiChoiceChips.vue'
 import UiInput from '../ui/UiInput.vue'
-import { splitIngredient } from '../lib/ingredientParts'
+import { ingredientKey, splitIngredient } from '../lib/ingredientParts'
 import { resolveAmounts, scaleIngredient } from '../lib/ingredientScale'
 import type { UnitSystem } from '../lib/ingredientScale'
 
@@ -54,7 +54,7 @@ const reset = () => {
       <template v-for="parts in [splitIngredient(scaleIngredient(ingredient.line, factor, unitSystem))]" :key="parts.name">
         <template v-if="parts.amount"><span class="ingredient-amount">{{ parts.amount }}</span>{{ ' ' }}</template>
         <template v-if="parts.descriptor">{{ parts.descriptor }}{{ ' ' }}</template>
-        <RouterLink v-if="parts.name" class="ingredient-name" :to="{ name: 'home', query: { ingredient: parts.name.toLowerCase() } }">{{ parts.name }}</RouterLink>
+        <RouterLink v-if="parts.name" class="ingredient-name" :to="{ name: 'home', query: { ingredient: ingredientKey(parts.name) } }">{{ parts.name }}</RouterLink>
         <template v-if="parts.note">{{ ' ' }}<span class="ingredient-note">{{ parts.note }}</span></template>
       </template><span v-if="ingredient.estimated" class="ingredient-estimate"> ({{ t('amountEstimated') }})</span>
     </li>

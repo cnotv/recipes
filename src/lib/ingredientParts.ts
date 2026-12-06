@@ -52,8 +52,11 @@ export const splitIngredient = (line: string): IngredientParts => {
   }
 }
 
+/** The lower case ingredient a name stands for, so "Garlic cloves" searches and lists as "garlic". */
+export const ingredientKey = (name: string): string => name.toLowerCase().replace(/(?<=\S)\s+cloves?$/, '')
+
 /** The lower case name of the ingredient on a line; empty when the line is not one clear ingredient. */
 export const ingredientName = (line: string): string => {
   const { name } = splitIngredient(line)
-  return name.split(/\s+/).length > MOST_WORDS_IN_A_NAME ? '' : name.toLowerCase()
+  return name.split(/\s+/).length > MOST_WORDS_IN_A_NAME ? '' : ingredientKey(name)
 }
