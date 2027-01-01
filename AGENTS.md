@@ -122,7 +122,8 @@ hand is an MP4, never a GIF.
 - **Scoped rules:** none yet
 - **Local skills:** none
 - **Auto-merge:** squash
-- **Deploy:** Server behind the existing reverse proxy; `.github/workflows/deploy.yml` after CI on `main`, skipped
+- **Pull request previews:** `https://recipes-pr-<pr-number>.preview.cnotv.xyz`, the real app with its seeded recipes, linked in a comment
+- **Deploy:** Server behind the existing reverse proxy; the checks, previews and deploy come from [cnotv/gateway](https://github.com/cnotv/gateway), so fix them there; `.github/workflows/deploy.yml` after CI on `main`, skipped
   while `RECIPES_DOMAIN` is unset; `docker-compose.cloud.yml` (app port 4330, health `/api/health`, data `/data/recipes.db`,
   nightly backup); `scripts/smoke-test.sh <url>`. Owner steps: README, "Deploy to the cloud"
 

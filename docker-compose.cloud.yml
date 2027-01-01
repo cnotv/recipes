@@ -9,7 +9,7 @@ services:
     # The server pulls this image, which the Deploy workflow pushed. `build` is for CI, which
     # builds it from the sources to test the same file.
     build: .
-    image: ghcr.io/cnotv/recipes:${RECIPES_IMAGE_TAG:-latest}
+    image: ghcr.io/cnotv/recipes:${IMAGE_TAG:-latest}
     env_file: .env
     environment:
       NODE_ENV: production
