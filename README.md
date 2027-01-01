@@ -169,10 +169,10 @@ Set these by hand, in this order (Settings, Secrets and variables, Actions):
 2. DNS: an `A` record for the domain pointing at the server.
 3. The proxy entry: the domain forwards to `127.0.0.1:<port>`, with a certificate and the `Host` header passed through.
    If the proxy runs in Docker, set `RECIPES_PUBLISH_ADDRESS` to the Docker bridge address instead.
-4. Secrets: `SERVER_HOST`, `SERVER_USERNAME`, `SERVER_SSH_KEY`, `SERVER_PORT` (optional, 22),
-   `OPENROUTER_API_KEY`, `RECIPES_ADMIN_TOKEN`.
-5. Variables: `RECIPES_PUBLISH_PORT`, `OPENROUTER_MODEL`, optionally `RECIPES_PUBLISH_ADDRESS` and
-   `DEPLOY_DIRECTORY` (default `recipes`), and last `RECIPES_DOMAIN`, because setting it switches the job on.
+4. Secrets: `DEPLOY_HOST`, `DEPLOY_USERNAME`, `DEPLOY_SSH_KEY`, `DEPLOY_PORT` (optional, 22),
+   `DEPLOY_DIRECTORY` (optional, `recipes`), `OPENROUTER_API_KEY`, `RECIPES_ADMIN_TOKEN`.
+5. Variables: `RECIPES_PUBLISH_PORT`, `OPENROUTER_MODEL`, optionally `RECIPES_PUBLISH_ADDRESS`,
+   and last `RECIPES_DOMAIN`, because setting it switches the job on.
 6. An off-server copy of the backups.
 
 The workflow writes `.env` on the server, over SSH, from these, with `RECIPES_ALLOWED_HOSTS` derived from the domain. After the start it runs
