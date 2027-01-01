@@ -158,9 +158,9 @@ CI runs the same three on every pull request and on pushes to `main`. Agent rule
 
 ## Deploy to the cloud
 
-Every push to `main` runs CI, then the `Deploy` workflow builds the image, pushes it to `ghcr.io/cnotv/recipes` tagged
-with the commit, copies `docker-compose.cloud.yml` and the settings to the server over SSH, and the server pulls
-that image (the same pattern as the games and strudel repositories). To roll back, re-run the workflow on an older commit. The existing reverse proxy serves the domain over HTTPS and
+Every push to `main` runs CI, then the deploy shared by every project, in [cnotv/gateway](https://github.com/cnotv/gateway): it builds
+the image, copies `docker-compose.cloud.yml` and the settings to the server, starts the new version, and goes back to the
+previous one when the site does not answer. To roll back by hand, run `Deploy` with the tag of an earlier image. The existing reverse proxy serves the domain over HTTPS and
 forwards it to the port published on the server. The job is skipped while the `RECIPES_DOMAIN` variable is unset.
 
 Set these by hand, in this order (Settings, Secrets and variables, Actions):
@@ -169,8 +169,8 @@ Set these by hand, in this order (Settings, Secrets and variables, Actions):
 2. DNS: an `A` record for the domain pointing at the server.
 3. The proxy entry: the domain forwards to `127.0.0.1:<port>`, with a certificate and the `Host` header passed through.
    If the proxy runs in Docker, set `RECIPES_PUBLISH_ADDRESS` to the Docker bridge address instead.
-4. Secrets: `DEPLOY_HOST`, `DEPLOY_USERNAME`, `DEPLOY_SSH_KEY`, `DEPLOY_PORT` (optional, 22),
-   `DEPLOY_DIRECTORY` (optional, `recipes`), `OPENROUTER_API_KEY`, `RECIPES_ADMIN_TOKEN`.
+4. Secrets: the server secrets that every project shares, which gateway's README lists with the command that sets
+   them, then `OPENROUTER_API_KEY`, `RECIPES_ADMIN_TOKEN`.
 5. Variables: `RECIPES_PUBLISH_PORT`, `OPENROUTER_MODEL`, optionally `RECIPES_PUBLISH_ADDRESS`,
    and last `RECIPES_DOMAIN`, because setting it switches the job on.
 6. An off-server copy of the backups.
